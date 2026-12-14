@@ -656,15 +656,11 @@ thead th, .badge-role, .badge-role.badge-admin { text-transform: none !important
 .kasir-struk-draft { position: sticky; top: calc(var(--topbar) + 16px); }
 .kasir-anggota-info { margin: -6px 0 14px; color: var(--ink-soft); font-size: 14px; }
 .kasir-baris-form { margin: 18px 0 0; }
-.kasir-metode { margin: 18px 0 0; padding: 0; border: 0; }
-.kasir-metode legend { padding: 0; }
-.kasir-radio { display: inline-flex; align-items: center; gap: 8px; margin-right: 22px; cursor: pointer; font-size: 15px; }
+.kasir-metode-tetap { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 18px 0 0; padding: 10px 14px; border: 1.5px dashed var(--rose); background: var(--cream); font-size: 15px; }
+.kasir-metode-label { color: var(--ink-soft); }
 .kasir-ringkas { margin-top: 20px; padding-top: 14px; border-top: 1.5px solid var(--ink); }
 .kasir-ringkas-baris { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; font-size: 15px; font-variant-numeric: tabular-nums; }
 .kasir-total { margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--rose); font-size: 22px; font-weight: 700; }
-.kasir-kembalian { margin-top: 8px; font-size: 15px; font-weight: 700; }
-.kasir-kembalian.cukup { color: var(--ink); }
-.kasir-kembalian.kurang { color: var(--danger); }
 .kasir-catatan { margin: 14px 0 0; font-size: 13.5px; color: var(--ink-soft); }
 .kasir-aksi { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 22px; }
 .kasir-pesan { min-height: 1.4em; margin: 10px 0 0; color: var(--danger); font-weight: 700; font-size: 14px; }

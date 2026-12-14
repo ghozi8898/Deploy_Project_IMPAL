@@ -28,7 +28,7 @@
     </nav>
 <main class="container">
     <div class="page-header">
-        <div class="page-title"><h1>Kasir Denda</h1><p>Tagih denda keterlambatan dan biaya layanan, lalu cetak struknya.</p></div>
+        <div class="page-title"><h1>Kasir Denda</h1><p>Tagih denda keterlambatan lewat QRIS, lalu cetak struknya.</p></div>
     </div>
     <div class="alert alert-error" th:if="${error != null}" th:text="${error}">Terjadi kesalahan.</div>
 
@@ -57,9 +57,9 @@
             <div class="kasir-panel">
                 <h2 class="kasir-judul">Tambah item</h2>
                 <form id="formKode" class="kasir-kode-row" autocomplete="off">
-                    <label class="form-label" for="inputKode">Kode buku atau kode layanan</label>
+                    <label class="form-label" for="inputKode">Kode buku atau kode DENDA</label>
                     <div class="kasir-kode-input">
-                        <input id="inputKode" class="form-input" type="text" inputmode="text" placeholder="BK001 atau LYN001" autofocus>
+                        <input id="inputKode" class="form-input" type="text" inputmode="text" placeholder="BK001 atau DENDA" autofocus>
                         <button type="submit" class="btn-primary">Cari</button>
                     </div>
                 </form>
@@ -86,15 +86,15 @@
             </div>
 
             <div class="kasir-panel">
-                <h2 class="kasir-judul">Katalog layanan</h2>
+                <h2 class="kasir-judul">Tarif denda</h2>
                 <div class="table-responsive">
                     <table class="kasir-tabel-kecil">
                         <thead><tr><th>Kode</th><th>Nama</th><th class="angka">Tarif</th></tr></thead>
                         <tbody>
                             <tr th:each="l : ${layananList}">
-                                <td th:text="${l.kodeLayanan}">LYN001</td>
-                                <td th:text="${l.nama}">Laminasi</td>
-                                <td class="angka" th:text="'Rp ' + ${#numbers.formatInteger(l.tarif, 1, 'POINT')} + ' / ' + ${l.satuan}">Rp 3.000 / lembar</td>
+                                <td th:text="${l.kodeLayanan}">DENDA</td>
+                                <td th:text="${l.nama}">Denda keterlambatan</td>
+                                <td class="angka" th:text="'Rp ' + ${#numbers.formatInteger(l.tarif, 1, 'POINT')} + ' / ' + ${l.satuan}">Rp 1.000 / hari</td>
                             </tr>
                         </tbody>
                     </table>
@@ -102,7 +102,7 @@
             </div>
         </section>
 
-        <!-- Kolom kanan: keranjang, diskon, bayar -->
+        <!-- Kolom kanan: keranjang dan bayar via QRIS -->
         <section class="kasir-kanan">
             <form id="formBayar" method="post" th:action="@{/kasir/bayar}" class="kasir-panel kasir-struk-draft">
                 <input type="hidden" name="idAnggota" th:value="${anggotaDipilih.idPengguna}">
@@ -118,42 +118,17 @@
                 </div>
                 <div id="isiHidden"></div>
 
-                <div class="kasir-baris-form">
-                    <label class="form-label" for="pilihDiskon">Diskon atau pembebasan denda</label>
-                    <select id="pilihDiskon" name="diskon" class="form-select">
-                        <option value="0">Tanpa diskon</option>
-                        <option value="25">Diskon 25%</option>
-                        <option value="50">Diskon 50%</option>
-                        <option value="100">Bebas denda 100%</option>
-                    </select>
-                </div>
-                <div class="kasir-baris-form" id="barisAlasan" hidden>
-                    <label class="form-label" for="inputAlasan">Alasan (wajib)</label>
-                    <input id="inputAlasan" name="alasan" type="text" maxlength="200" class="form-input" placeholder="Contoh: keterlambatan karena sakit">
-                </div>
-
-                <fieldset class="kasir-metode">
-                    <legend class="form-label">Metode bayar</legend>
-                    <label class="kasir-radio"><input type="radio" name="metode" value="TUNAI" checked> Tunai</label>
-                    <label class="kasir-radio"><input type="radio" name="metode" value="QRIS"> QRIS (simulasi)</label>
-                </fieldset>
+                <p class="kasir-metode-tetap"><span class="kasir-metode-label">Metode bayar</span> <strong>QRIS</strong></p>
 
                 <div class="kasir-ringkas">
-                    <div class="kasir-ringkas-baris"><span>Subtotal</span><span id="outSubtotal">Rp 0</span></div>
-                    <div class="kasir-ringkas-baris" id="barisDiskon" hidden><span id="lblDiskon">Diskon</span><span id="outDiskon">-Rp 0</span></div>
                     <div class="kasir-ringkas-baris kasir-total"><span>Total</span><span id="outTotal">Rp 0</span></div>
                 </div>
 
-                <div class="kasir-baris-form" id="barisUang">
-                    <label class="form-label" for="inputUang">Uang diterima (Rp)</label>
-                    <input id="inputUang" name="uang" type="number" min="0" step="1" inputmode="numeric" class="form-input" placeholder="0">
-                    <div id="outKembalian" class="kasir-kembalian" aria-live="polite">Masukkan jumlah uang.</div>
-                </div>
-                <p id="infoQris" class="kasir-catatan" hidden>Pembayaran QRIS hanya simulasi dan tidak terhubung ke penyedia pembayaran. Struk tetap mencatat nomor referensi simulasi.</p>
+                <p id="infoQris" class="kasir-catatan">Pembayaran hanya lewat QRIS dan berupa simulasi, tidak terhubung ke penyedia pembayaran. Struk mencatat nomor referensi simulasi.</p>
 
                 <div class="kasir-aksi">
                     <button type="button" id="btnKosongkan" class="btn-cancel">Kosongkan</button>
-                    <button type="submit" id="btnBayar" class="btn-primary" disabled>Bayar dan cetak struk</button>
+                    <button type="submit" id="btnBayar" class="btn-primary" disabled>Bayar QRIS dan cetak struk</button>
                 </div>
                 <p id="pesanForm" class="kasir-pesan" role="alert"></p>
             </form>

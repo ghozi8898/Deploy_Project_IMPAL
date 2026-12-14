@@ -105,10 +105,6 @@ public class KasirController {
                         @RequestParam(value = "kode", required = false) List<String> kode,
                         @RequestParam(value = "jumlah", required = false) List<Integer> jumlah,
                         @RequestParam(value = "idDetail", required = false) List<Integer> idDetail,
-                        @RequestParam(value = "metode", defaultValue = "TUNAI") String metode,
-                        @RequestParam(value = "diskon", defaultValue = "0") Integer diskon,
-                        @RequestParam(value = "alasan", required = false) String alasan,
-                        @RequestParam(value = "uang", defaultValue = "0") Long uang,
                         HttpSession session, RedirectAttributes redirectAttributes) {
         Pengguna user = (Pengguna) session.getAttribute("user");
         if (user == null) return "redirect:/login";
@@ -123,7 +119,7 @@ public class KasirController {
                     baris.add(new KasirService.BarisBayar(kode.get(i), qty, det));
                 }
             }
-            Pembayaran p = kasirService.proses(idAnggota, user, baris, metode, diskon, alasan, uang);
+            Pembayaran p = kasirService.proses(idAnggota, user, baris);
             logAktivitasService.catat(user, "PEMBAYARAN", p.getNoStruk());
             return "redirect:/pembayaran/" + p.getIdPembayaran() + "/struk?baru=1";
         } catch (Exception e) {

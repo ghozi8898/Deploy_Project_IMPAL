@@ -109,16 +109,16 @@ Menu baru untuk **Admin**: *Kasir Denda*, *Riwayat Bayar*, dan tab *Pendapatan d
 
 | No | Fitur POS | Lokasi |
 |----|-----------|--------|
-| 1 | Masukkan kode buku/layanan, keluar nama dan harga satuan | `/kasir` (kolom "Tambah item") |
+| 1 | Masukkan kode buku atau kode DENDA, keluar nama dan harga satuan | `/kasir` (kolom "Tambah item") |
 | 2 | Masukkan jumlah item/hari, keluar total | `/kasir` (keranjang) |
-| 3 | Masukkan jumlah uang, keluar kembalian, validasi uang kurang | `/kasir` |
+| 3 | Total tagihan dihitung otomatis dan dibayar lewat QRIS | `/kasir` |
 | 4 | Cetak struk: halaman cetak 80 mm dan PDF | `/pembayaran/{id}/struk` dan `/pembayaran/{id}/struk.pdf` |
 | 5 | Keranjang tagihan (banyak item, ubah jumlah, hapus) | `/kasir` |
-| 6 | Metode tunai/QRIS (simulasi) dan diskon/pembebasan denda dengan alasan | `/kasir` |
+| 6 | Metode bayar hanya QRIS (simulasi), tanpa diskon | `/kasir` |
 | 7 | Riwayat transaksi pembayaran per anggota | `/pembayaran` |
 | 8 | Laporan pendapatan harian/bulanan | `/laporan/pendapatan` |
 
-**Kode item untuk demo:** kode buku (`BK001`, dst) menagih denda keterlambatan, kode layanan: `LYN001` laminasi, `LYN002` kartu hilang, `LYN003` buku hilang, `LYN004` fotokopi, `DENDA` denda manual. Tarif denda default Rp 1.000/hari (tabel `layanan_biaya`, kode `DENDA`).
+**Kode item untuk demo:** kode buku (`BK001`, dst) menagih denda keterlambatan, `DENDA` untuk denda manual. Katalog hanya berisi denda keterlambatan. Tarif denda default Rp 1.000/hari (tabel `layanan_biaya`, kode `DENDA`).
 
 **Cara demo cepat:** login Admin, buka *Peminjaman*, buat peminjaman dengan jatuh tempo kemarin atau lebih lama, lalu buka *Kasir Denda*, pilih anggota. Denda yang belum dibayar muncul otomatis. Tabel baru (`layanan_biaya`, `pembayaran`, `detail_pembayaran`) dan kolom `denda_dibayar` dibuat otomatis oleh Hibernate.
 
@@ -143,4 +143,4 @@ Status lain: `EXPIRED` (lewat 15 menit) dan `CANCELLED` (dibatalkan). Keduanya t
 
 **Demo cepat:** (1) login Admin, buat peminjaman dengan jatuh tempo beberapa hari lalu atau kembalikan buku yang sudah lewat jatuh tempo, (2) login sebagai mahasiswa tersebut, buka *Peminjaman*, (3) centang denda, bayar dengan QRIS, simulasikan, lihat bukti pembayaran.
 
-Halaman **Kasir Denda** milik Admin (pembayaran tunai di loket, ada kembalian) tetap ada sebagai jalur kedua.
+Halaman **Kasir Denda** milik Admin (pembayaran QRIS simulasi oleh Admin) tetap ada sebagai jalur kedua.

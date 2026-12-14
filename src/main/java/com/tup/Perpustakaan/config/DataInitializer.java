@@ -93,14 +93,10 @@ public class DataInitializer implements CommandLineRunner {
                 System.out.println(">>> [DataInitializer] Berhasil menginisialisasi data awal Buku dan Kategori.");
             }
 
-            // Seed katalog layanan kasir (fitur Point of Sale). Kode "DENDA" dipakai sebagai tarif denda per hari.
+            // Katalog kasir hanya berisi denda keterlambatan. Kode "DENDA" dipakai sebagai tarif denda per hari.
             if (layananBiayaRepository.count() == 0) {
                 layananBiayaRepository.save(new LayananBiaya("DENDA", "Denda keterlambatan", 1000, "hari"));
-                layananBiayaRepository.save(new LayananBiaya("LYN001", "Laminasi dokumen", 3000, "lembar"));
-                layananBiayaRepository.save(new LayananBiaya("LYN002", "Penggantian kartu anggota hilang", 15000, "kartu"));
-                layananBiayaRepository.save(new LayananBiaya("LYN003", "Biaya administrasi buku hilang", 25000, "buku"));
-                layananBiayaRepository.save(new LayananBiaya("LYN004", "Fotokopi", 500, "lembar"));
-                System.out.println(">>> [DataInitializer] Berhasil menginisialisasi katalog layanan kasir.");
+                System.out.println(">>> [DataInitializer] Berhasil menginisialisasi katalog denda kasir.");
             }
         } catch (Exception e) {
             System.err.println(">>> [DataInitializer] Peringatan: " + e.getMessage());

@@ -81,7 +81,7 @@
             <div th:if="${p.alasanDiskon != null}" class="struk-alasan"><span th:text="'Alasan: ' + ${p.alasanDiskon}">Alasan</span></div>
             <div class="struk-grand"><span>Total</span><span th:text="'Rp ' + ${#numbers.formatInteger(p.total, 1, 'POINT')}">Rp 0</span></div>
             <div><span th:text="'Bayar (' + ${p.metode} + ')'">Bayar</span><span th:text="'Rp ' + ${#numbers.formatInteger(p.dibayar, 1, 'POINT')}">Rp 0</span></div>
-            <div><span>Kembalian</span><span th:text="'Rp ' + ${#numbers.formatInteger(p.kembalian, 1, 'POINT')}">Rp 0</span></div>
+            <div th:if="${p.kembalian > 0}"><span>Kembalian</span><span th:text="'Rp ' + ${#numbers.formatInteger(p.kembalian, 1, 'POINT')}">Rp 0</span></div>
         </div>
         <p class="struk-catatan" th:if="${p.refQris != null}" th:text="'Ref ' + ${p.refQris} + ' (simulasi, bukan pembayaran nyata)'">Ref</p>
         <footer class="struk-kaki">Terima kasih. Simpan struk sebagai bukti bayar.</footer>
