@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peminjaman | Tel-u Booooook</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-hover: #1e40af;
+            --accent: #3b82f6;
+            --dark: #0f172a;
+            --bg: #f8fafc;
+            --card-bg: #FFF9F2;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --warning: #d97706;
+            --warning-bg: #fef3c7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation Bar */
+        .navbar {
+            background: linear-gradient(90deg, #1e3a8a 0%, #0f172a 100%);
+            color: white;
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            font-size: 19px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .navbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 100%;
+        }
+
+        .nav-link {
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link.active {
+            color: white;
+            background: rgba(59, 130, 246, 0.25);
+            font-weight: 600;
+            border-bottom: 2px solid var(--accent);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .user-nav {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .badge-role {
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            background: #2563eb;
+            color: white;
+        }
+
+        .badge-admin {
+            background: #b91c1c;
+        }
+
+        .btn-logout {
+            padding: 7px 14px;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1280px;
+            width: 100%;
+            margin: 28px auto;
+            padding: 0 24px;
+            flex: 1;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .page-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .page-title p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(30, 58, 138, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px -2px rgba(30, 58, 138, 0.3);
+        }
+
+        /* Stat Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .stat-icon.blue { background: #dbeafe; color: #1e40af; }
+        .stat-icon.green { background: #dcfce7; color: #15803d; }
+        .stat-icon.amber { background: #fef3c7; color: #b45309; }
+
+        .stat-info h3 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .stat-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .alert-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-success {
+            background: var(--success-bg);
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+
+        .alert-error {
+            background: var(--danger-bg);
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .alert-close {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: inherit;
+            opacity: 0.6;
+        }
+
+        .alert-close:hover { opacity: 1; }
+
+        /* Table Card */
+        .table-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        .table-toolbar {
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 360px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 14px 9px 38px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 13.5px;
+            outline: none;
+            transition: all 0.2s;
+            background: #f8fafc;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .filter-select {
+            padding: 9px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 13.5px;
+            outline: none;
+            background: white;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            padding: 13px 16px;
+            border-bottom: 1.5px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-success { background: var(--success-bg); color: #166534; }
+        .badge-warning { background: var(--warning-bg); color: #92400e; }
+        .badge-danger { background: var(--danger-bg); color: #991b1b; }
+        .badge-info { background: #e0f2fe; color: #075985; }
+
+        /* Book Item in Table */
+        .book-item-badge {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 6px 10px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .book-item-badge:last-child { margin-bottom: 0; }
+
+        .btn-return-sm {
+            background: #16a34a;
+            color: white;
+            border: none;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-return-sm:hover { background: #15803d; }
+
+        /* Action Buttons */
+        .action-btns {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn-action {
+            padding: 6px 10px;
+            border-radius: 7px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-edit {
+            background: #F3E6D5;
+            color: #1d4ed8;
+            border-color: #D45060;
+        }
+        .btn-edit:hover { background: #dbeafe; }
+
+        .btn-complete {
+            background: #dcfce7;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+        .btn-complete:hover { background: #bbf7d0; }
+
+        .btn-delete {
+            background: #fef2f2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+        .btn-delete:hover { background: #fee2e2; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active { display: flex; animation: fadeIn 0.2s ease; }
+
+        .modal-content {
+            background: white;
+            border-radius: 18px;
+            max-width: 650px;
+            width: 100%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .btn-close-modal {
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: #64748b;
+            cursor: pointer;
+            padding: 4px;
+            line-height: 1;
+        }
+
+        .btn-close-modal:hover { color: var(--danger); }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .form-group.full { grid-column: span 2; }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .form-label span.req { color: var(--danger); }
+        .form-label span.hint { font-weight: 400; color: #94a3b8; font-size: 11.5px; }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 13.5px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s;
+            background: white;
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        /* Checkbox Book Selection List */
+        .book-selection-box {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            background: #f8fafc;
+        }
+
+        .book-checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 6px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .book-checkbox-item:last-child { border-bottom: none; }
+        .book-checkbox-item:hover { background: #f1f5f9; border-radius: 6px; }
+
+        .book-checkbox-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .selection-counter {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-top: 6px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn-cancel {
+            background: white;
+            color: #475569;
+            border: 1px solid var(--border);
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-cancel:hover { background: #f1f5f9; }
+
+        .btn-save {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 9px 20px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-save:hover { background: var(--primary-hover); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 0 16px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.full { grid-column: span 1; }
+        }
+    </style>
+
+    <!-- Font dan tema global Tel-u Booooook -->
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=bevellier@400,500,600,700,800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/app-theme.css}">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <a th:href="@{/dashboard}" class="navbar-brand"><span>Tel-u Booooook</span></a>
+        <div class="navbar-nav">
+            <a th:href="@{/dashboard}" class="nav-link"><span>Dashboard</span></a>
+            <th:block th:if="${user.peran == 'ADMIN'}">
+                <a th:href="@{/buku}" class="nav-link"><span>Data Buku</span></a>
+                <a th:href="@{/kategori}" class="nav-link"><span>Kategori</span></a>
+                <a th:href="@{/pengguna}" class="nav-link"><span>Data Pengguna</span></a>
+                <a th:href="@{/peminjaman}" class="nav-link active"><span>Peminjaman</span></a>
+                <a th:href="@{/kasir}" class="nav-link"><span>Kasir Denda</span></a>
+                <a th:href="@{/pembayaran}" class="nav-link"><span>Riwayat Bayar</span></a>
+                <a th:href="@{/laporan}" class="nav-link"><span>Laporan</span></a>
+            </th:block>
+            <th:block th:unless="${user.peran == 'ADMIN'}">
+                <a th:href="@{/buku}" class="nav-link"><span>Katalog Buku</span></a>
+                <a th:href="@{/peminjaman}" class="nav-link active"><span>Peminjaman Saya</span></a>
+                <a th:href="@{/status-riwayat}" class="nav-link"><span>Riwayat</span></a>
+                <a th:href="@{/pembayaran}" class="nav-link"><span>Pembayaran Saya</span></a>
+                <a th:href="@{/notifikasi}" class="nav-link"><span>Notifikasi</span></a>
+            </th:block>
+        </div>
+        <div class="user-nav">
+            <span th:text="${user.nama}">Nama</span>
+            <a th:href="@{/profil}" class="user-profile-link">Profil</a>
+            <span th:classappend="${user.peran == 'ADMIN'} ? 'badge-role badge-admin' : 'badge-role'" th:text="${user.peran}">ROLE</span>
+            <a th:href="@{/logout}" class="btn-logout">Keluar</a>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container">
+        <!-- Notification Alerts -->
+        <div th:if="${success != null}" class="alert alert-success" id="alertSuccess">
+            <div class="alert-content">
+                <span></span>
+                <span th:text="${success}">Operasi transaksi peminjaman berhasil dilaksanakan!</span>
+            </div>
+            <button class="alert-close" onclick="closeAlert('alertSuccess')">&times;</button>
+        </div>
+
+        <div th:if="${error != null}" class="alert alert-error" id="alertError">
+            <div class="alert-content">
+                <span></span>
+                <span th:text="${error}">Terjadi kesalahan transaksi!</span>
+            </div>
+            <button class="alert-close" onclick="closeAlert('alertError')">&times;</button>
+        </div>
+
+        <!-- Header -->
+        <div class="page-header">
+            <div class="page-title">
+                <h1 th:text="${user.peran == 'ADMIN' ? 'Dashboard Transaksi Peminjaman' : 'Riwayat & Peminjaman Buku Saya'}">Dashboard Transaksi Peminjaman</h1>
+                <p th:text="${user.peran == 'ADMIN' ? 'Kelola sirkulasi peminjaman buku (1–3 buku per transaksi), jatuh tempo 7 hari, dan pengembalian buku.' : 'Ajukan peminjaman buku baru (1–3 buku per transaksi) serta pantau status dan riwayat pengembalian buku Anda.'}">Kelola sirkulasi peminjaman buku (1–3 buku per transaksi), jatuh tempo 7 hari, dan pengembalian buku.</p>
+            </div>
+            <button class="btn-primary" onclick="openTambahModal()">
+                <span th:text="${user.peran == 'ADMIN' ? ' Buat Peminjaman Baru' : ' Ajukan Peminjaman Baru'}"> Buat Peminjaman Baru</span>
+            </button>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue"></div>
+                <div class="stat-info">
+                    <h3 th:text="${totalPeminjaman}">0</h3>
+                    <p th:text="${user.peran == 'ADMIN' ? 'Total Transaksi' : 'Total Transaksi Saya'}">Total Transaksi</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon amber"></div>
+                <div class="stat-info">
+                    <h3 th:text="${transaksiBerjalan}">0</h3>
+                    <p th:text="${user.peran == 'ADMIN' ? 'Peminjaman Berjalan' : 'Sedang Dipinjam'}">Peminjaman Berjalan</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"></div>
+                <div class="stat-info">
+                    <h3 th:text="${transaksiSelesai}">0</h3>
+                    <p th:text="${user.peran == 'ADMIN' ? 'Peminjaman Selesai' : 'Selesai Dikembalikan'}">Peminjaman Selesai</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Card -->
+        <!-- Tagihan denda + pembayaran QRIS (mahasiswa) -->
+        <section class="tagihan-panel" th:unless="${isAdmin}" aria-labelledby="judulTagihan">
+            <div class="tagihan-pending" th:if="${pembayaranTertunda != null}">
+                <div>
+                    <strong>Ada pembayaran QRIS yang menunggu</strong>
+                    <span th:text="'Rp ' + ${#numbers.formatInteger(pembayaranTertunda.total, 1, 'POINT')} + ' · ' + ${pembayaranTertunda.noStruk}">Rp 5.000 · STR</span>
+                </div>
+                <a class="btn-primary" th:href="@{/pembayaran/{id}/qris(id=${pembayaranTertunda.idPembayaran})}">Lanjutkan pembayaran</a>
+            </div>
+
+            <div class="kasir-panel" th:if="${pembayaranTertunda == null}">
+                <h2 class="kasir-judul" id="judulTagihan">Tagihan denda</h2>
+                <p class="kasir-catatan tagihan-bebas" th:if="${#lists.isEmpty(tagihanList)}">Tidak ada denda yang belum dibayar. Kamu bebas meminjam buku.</p>
+
+                <form method="post" th:action="@{/pembayaran/checkout}" id="formTagihan" th:unless="${#lists.isEmpty(tagihanList)}">
+                    <p class="kasir-catatan" th:text="'Denda Rp ' + ${#numbers.formatInteger(tarifDenda, 1, 'POINT')} + ' per hari keterlambatan. Selama denda belum dibayar, peminjaman baru tidak bisa dibuat.'">Denda per hari.</p>
+                    <div class="table-responsive">
+                        <table class="kasir-tabel-kecil">
+                            <thead><tr><th><span class="sr-only">Pilih</span></th><th>Buku</th><th>Terlambat</th><th class="angka">Denda</th></tr></thead>
+                            <tbody>
+                                <tr th:each="t : ${tagihanList}">
+                                    <td><input type="checkbox" name="detail" class="cek-tagihan" checked
+                                               th:value="${t.idDetail}" th:attr="data-nominal=${t.nominal},aria-label='Bayar denda ' + ${t.judul}"></td>
+                                    <td><span th:text="${t.judul}">Judul</span><br><small th:text="${t.kodeTransaksi} + ' · jatuh tempo ' + ${#temporals.format(t.jatuhTempo, 'dd MMM yyyy')}">TRX</small></td>
+                                    <td th:text="${t.hari} + ' hari'">3 hari</td>
+                                    <td class="angka" th:text="'Rp ' + ${#numbers.formatInteger(t.nominal, 1, 'POINT')}">Rp 3.000</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="tagihan-bawah">
+                        <div class="tagihan-total"><span>Total dipilih</span><strong id="totalDipilih" th:text="'Rp ' + ${#numbers.formatInteger(totalTagihan, 1, 'POINT')}">Rp 0</strong></div>
+                        <button type="submit" class="btn-primary" id="btnCheckout">Bayar dengan QRIS</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+        <div class="table-card">
+            <div class="table-toolbar">
+                <div class="search-box">
+                    <span class="search-icon"></span>
+                    <input type="text" id="tableSearch" class="search-input" placeholder="Cari kode transaksi, nama peminjam..." onkeyup="filterTable()">
+                </div>
+                <div>
+                    <select id="statusFilter" class="filter-select" onchange="filterTable()">
+                        <option value="">Semua Status Transaksi</option>
+                        <option value="BERJALAN">Berjalan</option>
+                        <option value="SELESAI">Selesai</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table id="peminjamanTable">
+                    <thead>
+                        <tr>
+                            <th>Kode Transaksi</th>
+                            <th>Peminjam (User)</th>
+                            <th>Petugas (Admin)</th>
+                            <th>Tgl Pinjam</th>
+                            <th>Jatuh Tempo</th>
+                            <th style="min-width: 280px;">Buku yang Dipinjam</th>
+                            <th>Status Transaksi</th>
+                            <th style="text-align: center;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${peminjamanList}">
+                            <td><strong style="color: var(--primary);" th:text="${p.kodeTransaksi}">TRX-001</strong></td>
+                            <td>
+                                <div style="font-weight: 600;" th:text="${p.peminjam != null ? p.peminjam.nama : '-'}">Nama Peminjam</div>
+                                <div style="font-size: 11.5px; color: var(--text-muted);"
+                                     th:text="${(p.peminjam != null && p.peminjam.nim != null ? p.peminjam.nim : '') + ' (' + (p.peminjam != null ? p.peminjam.email : '') + ')'}">
+                                    NIM (Email)
+                                </div>
+                            </td>
+                            <td th:text="${p.admin != null ? p.admin.nama : '-'}">Admin</td>
+                            <td th:text="${p.tglPinjam}">2026-11-16</td>
+                            <td>
+                                <span th:text="${p.tglJatuhTempo}">2026-11-23</span>
+                            </td>
+                            <td>
+                                <!-- List detail buku -->
+                                <div th:each="detail : ${p.detailList}" class="book-item-badge">
+                                    <div>
+                                        <strong th:text="${detail.buku != null ? detail.buku.kodeBuku : '-'}">BK001</strong>
+                                        <span th:text="${': ' + (detail.buku != null ? detail.buku.judul : '-')}"> - Judul</span>
+                                        <span th:if="${detail.status == 'DIKEMBALIKAN'}" class="badge badge-success" style="font-size: 10px; margin-left: 4px;">Kembali</span>
+                                        <span th:if="${detail.status == 'DIPINJAM'}" class="badge badge-warning" style="font-size: 10px; margin-left: 4px;">Dipinjam</span>
+                                        <span th:if="${detail.hariTerlambat > 0}" class="badge badge-danger" style="font-size: 10px; margin-left: 4px;"
+                                              th:text="${'Telat ' + detail.hariTerlambat + ' hari'}">Telat</span>
+                                    </div>
+                                    <!-- Tombol kembalikan per-buku jika masih dipinjam -->
+                                    <form th:if="${detail.status == 'DIPINJAM'}"
+                                          th:action="@{'/peminjaman/kembalikan/' + ${detail.idDetail}}"
+                                          method="POST" style="display:inline;"
+                                          onsubmit="return confirm('Konfirmasi pengembalian buku ini?');">
+                                        <button type="submit" class="btn-return-sm" title="Kembalikan buku ini">
+                                            Kembalikan
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                            <td>
+                                <span th:if="${p.status == 'BERJALAN'}" class="badge badge-warning">Berjalan</span>
+                                <span th:if="${p.status == 'SELESAI'}" class="badge badge-success">Selesai</span>
+                            </td>
+                            <td style="text-align: center;">
+                                <div class="action-btns" style="justify-content: center;">
+                                    <!-- Edit Tempo / Status: HANYA ADMIN -->
+                                    <button th:if="${user.peran == 'ADMIN'}" type="button" class="btn-action btn-edit"
+                                            th:data-id="${p.idPeminjaman}"
+                                            th:data-kode="${p.kodeTransaksi}"
+                                            th:data-peminjam="${p.peminjam != null ? p.peminjam.nama : '-'}"
+                                            th:data-tempo="${p.tglJatuhTempo}"
+                                            th:data-status="${p.status}"
+                                            onclick="openEditModal(this)">
+                                         Edit
+                                    </button>
+
+                                    <!-- Kembalikan Semua jika status BERJALAN (Admin atau Peminjam) -->
+                                    <form th:if="${p.status == 'BERJALAN'}"
+                                          th:action="@{'/peminjaman/kembalikan-semua/' + ${p.idPeminjaman}}"
+                                          method="POST" style="display:inline;"
+                                          onsubmit="return confirm('Kembalikan seluruh buku pada transaksi ' + this.getAttribute('data-kode') + '?');"
+                                          th:data-kode="${p.kodeTransaksi}">
+                                        <button type="submit" class="btn-action btn-complete" title="Kembalikan seluruh buku">
+                                             Selesaikan
+                                        </button>
+                                    </form>
+
+                                    <!-- Hapus Transaksi: HANYA ADMIN -->
+                                    <form th:if="${user.peran == 'ADMIN'}" th:action="@{'/peminjaman/hapus/' + ${p.idPeminjaman}}" method="POST" style="display:inline;"
+                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus transaksi ' + this.getAttribute('data-kode') + '? Jika buku masih berstatus dipinjam, ketersediaannya akan dipulihkan.');"
+                                          th:data-kode="${p.kodeTransaksi}">
+                                        <button type="submit" class="btn-action btn-delete">
+                                             Hapus
+                                        </button>
+                                    </form>
+
+                                    <!-- Indikator Transaksi Selesai untuk User -->
+                                    <span th:if="${user.peran != 'ADMIN' and p.status == 'SELESAI'}" style="color: var(--text-muted); font-size: 12px; font-weight: 500;">
+                                        Selesai
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(peminjamanList)}" id="emptyRow">
+                            <td colspan="8" style="text-align: center; padding: 32px; color: var(--text-muted);">
+                                 Belum ada riwayat transaksi peminjaman. Klik tombol <strong>+ Buat Peminjaman Baru</strong> untuk membuat peminjaman.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Tambah Peminjaman -->
+    <div class="modal" id="modalTambah">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Buat Transaksi Peminjaman Buku</h2>
+                <button type="button" class="btn-close-modal" onclick="closeModal('modalTambah')">&times;</button>
+            </div>
+            <form th:action="@{/peminjaman/tambah}" method="POST" id="formTambahPeminjaman" onsubmit="return validateBookSelection();">
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <!-- Peminjam -->
+                        <div class="form-group full">
+                            <label class="form-label">Peminjam (Anggota / Mahasiswa) <span class="req">*</span></label>
+                            <!-- Tampilan ADMIN: Dropdown seluruh pengguna aktif -->
+                            <select th:if="${user.peran == 'ADMIN'}" name="idPeminjam" class="form-select" required>
+                                <option value="" disabled selected>-- Pilih Anggota Peminjam --</option>
+                                <option th:each="u : ${penggunaList}" th:value="${u.idPengguna}"
+                                        th:text="${u.nama + (u.nim != null ? ' - ' + u.nim : '') + ' (' + u.email + ')'}">
+                                </option>
+                            </select>
+
+                            <!-- Tampilan USER: Terkunci otomatis ke akun sendiri -->
+                            <div th:if="${user.peran != 'ADMIN'}">
+                                <input type="hidden" name="idPeminjam" th:value="${user.idPengguna}">
+                                <div style="background: #f1f5f9; padding: 10px 14px; border-radius: 8px; border: 1.5px solid var(--border); font-size: 13.5px; color: var(--text-main); font-weight: 600;">
+                                    <span th:text="${user.nama}">Nama Mahasiswa</span>
+                                    <span style="font-weight: normal; color: var(--text-muted);" th:text="${(user.nim != null ? ' - NIM: ' + user.nim : '') + ' (' + user.email + ')'}"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tanggal Pinjam & Jatuh Tempo -->
+                        <div class="form-group">
+                            <label class="form-label">Tanggal Pinjam <span class="req">*</span></label>
+                            <input type="date" name="tglPinjam" id="inputTglPinjam" class="form-input" th:value="${todayDate}" required onchange="autoSetDueDate()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tanggal Jatuh Tempo <span class="req">*</span> <span class="hint">(Standar: +7 hari)</span></label>
+                            <input type="date" name="tglJatuhTempo" id="inputTglTempo" class="form-input" th:value="${defaultDueDate}" required>
+                        </div>
+
+                        <!-- Pemilihan Buku -->
+                        <div class="form-group full">
+                            <label class="form-label">
+                                Pilih Buku yang Dipinjam <span class="req">*</span>
+                                <span class="hint">(Maksimal 3 buku per transaksi - Aturan BR-01)</span>
+                            </label>
+                            <div class="book-selection-box">
+                                <div th:each="b : ${bukuList}" class="book-checkbox-item">
+                                    <input type="checkbox" name="kodeBuku" th:value="${b.kodeBuku}" class="buku-checkbox" onchange="handleBookCheck(this)">
+                                    <label>
+                                        <strong style="color: var(--primary);" th:text="${b.kodeBuku}">BK001</strong> -
+                                        <span style="font-weight: 600;" th:text="${b.judul}">Judul</span>
+                                        <span style="color: var(--text-muted); font-size: 11.5px;" th:text="${'(' + b.pengarang + ')'}"></span>
+                                    </label>
+                                </div>
+                                <div th:if="${#lists.isEmpty(bukuList)}" style="padding: 12px; color: var(--danger); font-size: 13px;">
+                                     Tidak ada koleksi buku yang berstatus TERSEDIA saat ini.
+                                </div>
+                            </div>
+                            <div class="selection-counter" id="selectionCount">Buku dipilih: 0 dari maksimal 3 buku.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" onclick="closeModal('modalTambah')">Batal</button>
+                    <button type="submit" class="btn-save">Simpan Transaksi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Edit Peminjaman (Khusus ADMIN) -->
+    <div th:if="${user.peran == 'ADMIN'}" class="modal" id="modalEdit">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Transaksi Peminjaman</h2>
+                <button type="button" class="btn-close-modal" onclick="closeModal('modalEdit')">&times;</button>
+            </div>
+            <form th:action="@{/peminjaman/edit}" method="POST">
+                <input type="hidden" name="idPeminjaman" id="editIdPeminjaman">
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Kode Transaksi</label>
+                            <input type="text" id="editKodeTransaksi" class="form-input" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nama Peminjam</label>
+                            <input type="text" id="editPeminjamNama" class="form-input" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tanggal Jatuh Tempo <span class="req">*</span></label>
+                            <input type="date" name="tglJatuhTempo" id="editTglTempo" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status Transaksi</label>
+                            <select name="status" id="editStatusTransaksi" class="form-select">
+                                <option value="BERJALAN">Berjalan</option>
+                                <option value="SELESAI">Selesai (Kembalikan Semua)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" onclick="closeModal('modalEdit')">Batal</button>
+                    <button type="submit" class="btn-save">Perbarui Transaksi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openTambahModal() {
+            document.getElementById('modalTambah').classList.add('active');
+        }
+
+        function openEditModal(button) {
+            const id = button.getAttribute('data-id');
+            const kode = button.getAttribute('data-kode');
+            const peminjam = button.getAttribute('data-peminjam');
+            const tempo = button.getAttribute('data-tempo');
+            const status = button.getAttribute('data-status');
+
+            document.getElementById('editIdPeminjaman').value = id;
+            document.getElementById('editKodeTransaksi').value = kode;
+            document.getElementById('editPeminjamNama').value = peminjam;
+            document.getElementById('editTglTempo').value = tempo;
+            document.getElementById('editStatusTransaksi').value = status;
+
+            document.getElementById('modalEdit').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function closeAlert(alertId) {
+            const el = document.getElementById(alertId);
+            if (el) el.style.display = 'none';
+        }
+
+        function handleBookCheck(checkbox) {
+            const checkedBoxes = document.querySelectorAll('.buku-checkbox:checked');
+            if (checkedBoxes.length > 3) {
+                alert('Maksimal peminjaman adalah 3 buku dalam satu transaksi (Aturan BR-01)!');
+                checkbox.checked = false;
+            }
+            const count = document.querySelectorAll('.buku-checkbox:checked').length;
+            document.getElementById('selectionCount').innerText = `Buku dipilih: ${count} dari maksimal 3 buku.`;
+        }
+
+        function validateBookSelection() {
+            const checkedBoxes = document.querySelectorAll('.buku-checkbox:checked');
+            if (checkedBoxes.length === 0) {
+                alert('Silakan pilih minimal 1 buku yang akan dipinjam!');
+                return false;
+            }
+            if (checkedBoxes.length > 3) {
+                alert('Maksimal 3 buku dalam satu transaksi!');
+                return false;
+            }
+            return true;
+        }
+
+        function autoSetDueDate() {
+            const pinjamInput = document.getElementById('inputTglPinjam').value;
+            if (pinjamInput) {
+                const date = new Date(pinjamInput);
+                date.setDate(date.getDate() + 7);
+                const yyyy = date.getFullYear();
+                const mm = String(date.getMonth() + 1).padStart(2, '0');
+                const dd = String(date.getDate()).padStart(2, '0');
+                document.getElementById('inputTglTempo').value = `${yyyy}-${mm}-${dd}`;
+            }
+        }
+
+        function filterTable() {
+            const searchInput = document.getElementById('tableSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value.toUpperCase();
+            const rows = document.querySelectorAll('#peminjamanTable tbody tr:not(#emptyRow)');
+
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                const matchSearch = text.includes(searchInput);
+                const matchStatus = !statusFilter || text.includes(statusFilter.toLowerCase());
+
+                if (matchSearch && matchStatus) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        setTimeout(() => {
+            closeAlert('alertSuccess');
+            closeAlert('alertError');
+        }, 6000);
+    </script>
+<footer>&copy; 2026 Tel-u Booooook · Perpustakaan Universitas Telkom</footer>
+<script>
+    (function () {
+        var form = document.getElementById('formTagihan');
+        if (!form) return;
+        var cek = form.querySelectorAll('.cek-tagihan');
+        var out = document.getElementById('totalDipilih');
+        var tombol = document.getElementById('btnCheckout');
+        function rp(n) { return 'Rp ' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+        function hitung() {
+            var total = 0, dipilih = 0;
+            Array.prototype.forEach.call(cek, function (c) { if (c.checked) { total += Number(c.getAttribute('data-nominal')); dipilih++; } });
+            out.textContent = rp(total);
+            tombol.disabled = dipilih === 0;
+        }
+        Array.prototype.forEach.call(cek, function (c) { c.addEventListener('change', hitung); });
+        hitung();
+    })();
+</script>
+</body>
+</html>

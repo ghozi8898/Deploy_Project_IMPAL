@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" th:with="user=${session.user}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasir Denda | Tel-u Booooook</title>
+    <link rel="stylesheet" th:href="@{/css/app-theme.css}">
+</head>
+<body>
+<nav class="navbar">
+        <a th:href="@{/dashboard}" class="navbar-brand"><span>Tel-u Booooook</span></a>
+        <div class="navbar-nav">
+            <a th:href="@{/dashboard}" class="nav-link"><span>Dashboard</span></a>
+            <a th:href="@{/buku}" class="nav-link"><span>Data Buku</span></a>
+            <a th:href="@{/kategori}" class="nav-link"><span>Kategori</span></a>
+            <a th:href="@{/pengguna}" class="nav-link"><span>Data Pengguna</span></a>
+            <a th:href="@{/peminjaman}" class="nav-link"><span>Peminjaman</span></a>
+            <a th:href="@{/kasir}" class="nav-link active"><span>Kasir Denda</span></a>
+            <a th:href="@{/pembayaran}" class="nav-link"><span>Riwayat Bayar</span></a>
+            <a th:href="@{/laporan}" class="nav-link"><span>Laporan</span></a>
+        </div>
+        <div class="user-nav">
+            <span th:text="${user.nama}">Nama</span>
+            <a th:href="@{/profil}" class="user-profile-link">Profil</a>
+            <span class="badge-role badge-admin" th:text="${user.peran}">ROLE</span>
+            <a th:href="@{/logout}" class="btn-logout">Keluar</a>
+        </div>
+    </nav>
+<main class="container">
+    <div class="page-header">
+        <div class="page-title"><h1>Kasir Denda</h1><p>Tagih denda keterlambatan dan biaya layanan, lalu cetak struknya.</p></div>
+    </div>
+    <div class="alert alert-error" th:if="${error != null}" th:text="${error}">Terjadi kesalahan.</div>
+
+    <!-- Langkah 1: pilih anggota -->
+    <form method="get" th:action="@{/kasir}" class="filter-row">
+        <label class="form-label" for="pilihAnggota">Anggota
+            <select id="pilihAnggota" name="anggota" class="form-select kasir-anggota" onchange="this.form.submit()">
+                <option value="">Pilih anggota</option>
+                <option th:each="a : ${anggotaList}" th:value="${a.idPengguna}"
+                        th:selected="${anggotaDipilih != null and anggotaDipilih.idPengguna == a.idPengguna}"
+                        th:text="${a.nama} + ' (' + ${a.nim} + ')'">Nama (NIM)</option>
+            </select>
+        </label>
+        <noscript><button type="submit" class="btn-primary">Pilih</button></noscript>
+    </form>
+
+    <div class="empty-state kasir-kosong" th:if="${anggotaDipilih == null}">
+        Pilih anggota dulu. Setelah itu denda yang belum dibayar akan muncul di sini dan kamu bisa mulai menagih.
+    </div>
+
+    <div class="kasir-layout" th:if="${anggotaDipilih != null}"
+         th:attr="data-anggota=${anggotaDipilih.idPengguna},data-api=@{/kasir/api/item}">
+
+        <!-- Kolom kiri: input kode dan tagihan -->
+        <section class="kasir-kiri">
+            <div class="kasir-panel">
+                <h2 class="kasir-judul">Tambah item</h2>
+                <form id="formKode" class="kasir-kode-row" autocomplete="off">
+                    <label class="form-label" for="inputKode">Kode buku atau kode layanan</label>
+                    <div class="kasir-kode-input">
+                        <input id="inputKode" class="form-input" type="text" inputmode="text" placeholder="BK001 atau LYN001" autofocus>
+                        <button type="submit" class="btn-primary">Cari</button>
+                    </div>
+                </form>
+                <div id="hasilItem" class="kasir-hasil" aria-live="polite"></div>
+            </div>
+
+            <div class="kasir-panel">
+                <h2 class="kasir-judul">Denda belum dibayar</h2>
+                <div class="empty-cell" th:if="${#lists.isEmpty(tagihanList)}">Tidak ada denda tertunda untuk anggota ini.</div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(tagihanList)}">
+                    <table class="kasir-tabel-kecil">
+                        <thead><tr><th>Buku</th><th>Terlambat</th><th class="angka">Denda</th><th></th></tr></thead>
+                        <tbody>
+                            <tr th:each="t : ${tagihanList}">
+                                <td><span th:text="${t.judul}">Judul</span><br><small th:text="${t.kodeBuku} + ' / ' + ${t.kodeTransaksi}">BK001 / TRX</small></td>
+                                <td th:text="${t.hari} + ' hari'">3 hari</td>
+                                <td class="angka" th:text="'Rp ' + ${#numbers.formatInteger(t.nominal, 1, 'POINT')}">Rp 3.000</td>
+                                <td><button type="button" class="btn-cancel btn-tambah-tagihan"
+                                            th:attr="data-kode=${t.kodeBuku},data-detail=${t.idDetail}">Tambah</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="kasir-panel">
+                <h2 class="kasir-judul">Katalog layanan</h2>
+                <div class="table-responsive">
+                    <table class="kasir-tabel-kecil">
+                        <thead><tr><th>Kode</th><th>Nama</th><th class="angka">Tarif</th></tr></thead>
+                        <tbody>
+                            <tr th:each="l : ${layananList}">
+                                <td th:text="${l.kodeLayanan}">LYN001</td>
+                                <td th:text="${l.nama}">Laminasi</td>
+                                <td class="angka" th:text="'Rp ' + ${#numbers.formatInteger(l.tarif, 1, 'POINT')} + ' / ' + ${l.satuan}">Rp 3.000 / lembar</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Kolom kanan: keranjang, diskon, bayar -->
+        <section class="kasir-kanan">
+            <form id="formBayar" method="post" th:action="@{/kasir/bayar}" class="kasir-panel kasir-struk-draft">
+                <input type="hidden" name="idAnggota" th:value="${anggotaDipilih.idPengguna}">
+                <h2 class="kasir-judul">Keranjang tagihan</h2>
+                <p class="kasir-anggota-info" th:text="${anggotaDipilih.nama} + ' (' + ${anggotaDipilih.nim} + ')'">Nama (NIM)</p>
+
+                <div id="keranjangKosong" class="empty-cell">Keranjang kosong. Masukkan kode item di sebelah kiri.</div>
+                <div class="table-responsive">
+                    <table id="tabelKeranjang" class="kasir-tabel-kecil" hidden>
+                        <thead><tr><th>Item</th><th class="angka">Harga</th><th>Jumlah</th><th class="angka">Subtotal</th><th></th></tr></thead>
+                        <tbody id="isiKeranjang"></tbody>
+                    </table>
+                </div>
+                <div id="isiHidden"></div>
+
+                <div class="kasir-baris-form">
+                    <label class="form-label" for="pilihDiskon">Diskon atau pembebasan denda</label>
+                    <select id="pilihDiskon" name="diskon" class="form-select">
+                        <option value="0">Tanpa diskon</option>
+                        <option value="25">Diskon 25%</option>
+                        <option value="50">Diskon 50%</option>
+                        <option value="100">Bebas denda 100%</option>
+                    </select>
+                </div>
+                <div class="kasir-baris-form" id="barisAlasan" hidden>
+                    <label class="form-label" for="inputAlasan">Alasan (wajib)</label>
+                    <input id="inputAlasan" name="alasan" type="text" maxlength="200" class="form-input" placeholder="Contoh: keterlambatan karena sakit">
+                </div>
+
+                <fieldset class="kasir-metode">
+                    <legend class="form-label">Metode bayar</legend>
+                    <label class="kasir-radio"><input type="radio" name="metode" value="TUNAI" checked> Tunai</label>
+                    <label class="kasir-radio"><input type="radio" name="metode" value="QRIS"> QRIS (simulasi)</label>
+                </fieldset>
+
+                <div class="kasir-ringkas">
+                    <div class="kasir-ringkas-baris"><span>Subtotal</span><span id="outSubtotal">Rp 0</span></div>
+                    <div class="kasir-ringkas-baris" id="barisDiskon" hidden><span id="lblDiskon">Diskon</span><span id="outDiskon">-Rp 0</span></div>
+                    <div class="kasir-ringkas-baris kasir-total"><span>Total</span><span id="outTotal">Rp 0</span></div>
+                </div>
+
+                <div class="kasir-baris-form" id="barisUang">
+                    <label class="form-label" for="inputUang">Uang diterima (Rp)</label>
+                    <input id="inputUang" name="uang" type="number" min="0" step="1" inputmode="numeric" class="form-input" placeholder="0">
+                    <div id="outKembalian" class="kasir-kembalian" aria-live="polite">Masukkan jumlah uang.</div>
+                </div>
+                <p id="infoQris" class="kasir-catatan" hidden>Pembayaran QRIS hanya simulasi dan tidak terhubung ke penyedia pembayaran. Struk tetap mencatat nomor referensi simulasi.</p>
+
+                <div class="kasir-aksi">
+                    <button type="button" id="btnKosongkan" class="btn-cancel">Kosongkan</button>
+                    <button type="submit" id="btnBayar" class="btn-primary" disabled>Bayar dan cetak struk</button>
+                </div>
+                <p id="pesanForm" class="kasir-pesan" role="alert"></p>
+            </form>
+        </section>
+    </div>
+</main>
+<footer>&copy; 2026 Tel-u Booooook · Perpustakaan Universitas Telkom</footer>
+<script th:src="@{/js/kasir.js}"></script>
+</body>
+</html>

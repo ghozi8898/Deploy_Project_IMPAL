@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" th:with="user=${session.user}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Pembayaran | Tel-u Booooook</title>
+    <link rel="stylesheet" th:href="@{/css/app-theme.css}">
+</head>
+<body>
+<nav class="navbar">
+        <a th:href="@{/dashboard}" class="navbar-brand"><span>Tel-u Booooook</span></a>
+        <div class="navbar-nav">
+            <a th:href="@{/dashboard}" class="nav-link"><span>Dashboard</span></a>
+            <th:block th:if="${user.peran == 'ADMIN'}">
+                <a th:href="@{/buku}" class="nav-link"><span>Data Buku</span></a>
+                <a th:href="@{/kategori}" class="nav-link"><span>Kategori</span></a>
+                <a th:href="@{/pengguna}" class="nav-link"><span>Data Pengguna</span></a>
+                <a th:href="@{/peminjaman}" class="nav-link"><span>Peminjaman</span></a>
+                <a th:href="@{/kasir}" class="nav-link"><span>Kasir Denda</span></a>
+                <a th:href="@{/pembayaran}" class="nav-link active"><span>Riwayat Bayar</span></a>
+                <a th:href="@{/laporan}" class="nav-link"><span>Laporan</span></a>
+            </th:block>
+            <th:block th:unless="${user.peran == 'ADMIN'}">
+                <a th:href="@{/buku}" class="nav-link"><span>Katalog Buku</span></a>
+                <a th:href="@{/peminjaman}" class="nav-link"><span>Peminjaman Saya</span></a>
+                <a th:href="@{/status-riwayat}" class="nav-link"><span>Riwayat</span></a>
+                <a th:href="@{/pembayaran}" class="nav-link active"><span>Pembayaran Saya</span></a>
+                <a th:href="@{/notifikasi}" class="nav-link"><span>Notifikasi</span></a>
+            </th:block>
+        </div>
+        <div class="user-nav">
+            <span th:text="${user.nama}">Nama</span>
+            <a th:href="@{/profil}" class="user-profile-link">Profil</a>
+            <span th:classappend="${user.peran == 'ADMIN'} ? 'badge-role badge-admin' : 'badge-role'" th:text="${user.peran}">ROLE</span>
+            <a th:href="@{/logout}" class="btn-logout">Keluar</a>
+        </div>
+    </nav>
+<main class="container">
+    <div class="page-header">
+        <div class="page-title">
+            <h1 th:text="${isAdmin} ? 'Riwayat Pembayaran' : 'Pembayaran Saya'">Riwayat Pembayaran</h1>
+            <p th:text="${isAdmin} ? 'Semua transaksi kasir. Pilih anggota untuk melihat riwayat per orang.' : 'Denda dan biaya layanan yang sudah kamu bayar.'">Keterangan</p>
+        </div>
+        <a class="btn-primary" th:if="${isAdmin}" th:href="@{/kasir}">Buka kasir</a>
+    </div>
+
+    <form method="get" th:action="@{/pembayaran}" class="filter-row" th:if="${isAdmin}">
+        <label class="form-label" for="filterAnggota">Anggota
+            <select id="filterAnggota" name="anggota" class="form-select kasir-anggota" onchange="this.form.submit()">
+                <option value="">Semua anggota</option>
+                <option th:each="a : ${anggotaList}" th:value="${a.idPengguna}"
+                        th:selected="${anggotaTerpilih != null and anggotaTerpilih == a.idPengguna}"
+                        th:text="${a.nama} + ' (' + ${a.nim} + ')'">Nama (NIM)</option>
+            </select>
+        </label>
+        <noscript><button type="submit" class="btn-primary">Tampilkan</button></noscript>
+    </form>
+
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-info"><div class="stat-nilai" th:text="${#lists.size(pembayaranList)}">0</div><p>Transaksi</p></div></div>
+        <div class="stat-card"><div class="stat-info"><div class="stat-nilai" th:text="'Rp ' + ${#numbers.formatInteger(totalBayar, 1, 'POINT')}">Rp 0</div><p>Total dibayar (yang berstatus PAID)</p></div></div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th>No struk</th><th>Waktu</th><th th:if="${isAdmin}">Anggota</th><th>Item</th><th>Status</th><th>Metode</th><th class="angka">Total</th><th>Struk</th></tr></thead>
+                <tbody>
+                    <tr th:each="p : ${pembayaranList}">
+                        <td th:text="${p.noStruk}">STR</td>
+                        <td th:text="${#temporals.format(p.waktuBayar, 'dd MMM yyyy HH:mm')}">-</td>
+                        <td th:if="${isAdmin}"><span th:text="${p.anggota.nama}">Nama</span><br><small th:text="${p.anggota.nim}">NIM</small></td>
+                        <td><div th:each="d : ${p.detailList}"><span th:text="${d.namaItem}">Item</span> <small th:text="'x' + ${d.jumlah}">x1</small></div></td>
+                        <td><span class="status-chip" th:classappend="'status-' + ${p.status}" th:text="${p.status}">PAID</span></td>
+                        <td><span class="badge" th:text="${p.metode}">TUNAI</span></td>
+                        <td class="angka" th:text="'Rp ' + ${#numbers.formatInteger(p.total, 1, 'POINT')}">Rp 0</td>
+                        <td>
+                            <a class="btn-cancel kasir-link" th:href="@{/pembayaran/{id}/struk(id=${p.idPembayaran})}" th:text="${p.pending} ? 'Lanjutkan' : 'Lihat'">Lihat</a>
+                            <a class="btn-cancel kasir-link" th:if="${p.paid}" th:href="@{/pembayaran/{id}/struk.pdf(id=${p.idPembayaran})}" target="_blank" rel="noopener">PDF</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pembayaranList)}">
+                        <td th:colspan="${isAdmin} ? 8 : 7" class="empty-cell"
+                            th:text="${isAdmin} ? 'Belum ada transaksi. Buka kasir untuk mencatat pembayaran pertama.' : 'Belum ada pembayaran. Denda yang kamu bayar di kasir akan muncul di sini.'">Belum ada data.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer>&copy; 2026 Tel-u Booooook · Perpustakaan Universitas Telkom</footer>
+</body>
+</html>

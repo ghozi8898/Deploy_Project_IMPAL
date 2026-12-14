@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111c35">
+    <title>Daftar | Tel-u Booooook</title>
+
+    <!-- Font Bevellier dari Fontshare -->
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=bevellier@400,500,600,700,800&display=swap">
+
+    <style>
+        :root {
+            --ink: #17233e;
+            --muted: #7b8497;
+            --brand: #e94f37;
+            --brand-dark: #cc3d2a;
+            --line: #e7e9ef;
+            --paper: #FFF9F2;
+            --field: #f7f8fb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100svh;
+            font-family: 'Bevellier', sans-serif;
+            color: var(--ink);
+            background: var(--paper);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        .page-shell {
+            display: grid;
+            grid-template-columns: minmax(0, 1.08fr) minmax(420px, .92fr);
+            min-height: 100vh;
+            min-height: 100svh;
+            overflow: hidden;
+        }
+
+        /* PANEL BRANDING */
+        .visual-panel {
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 100vh;
+            padding: clamp(30px, 4.2vw, 66px);
+            overflow: hidden;
+            color: #FFF9F2;
+            background:
+                radial-gradient(ellipse at 15% 85%, rgba(235, 83, 57, .28), transparent 34%),
+                radial-gradient(ellipse at 90% 5%, rgba(93, 122, 190, .25), transparent 32%),
+                linear-gradient(145deg, #111c35 0%, #172746 56%, #202f51 100%);
+        }
+
+        .visual-panel::before,
+        .visual-panel::after {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            border: 1px solid rgba(255, 255, 255, .09);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .visual-panel::before {
+            width: 590px;
+            height: 590px;
+            right: -245px;
+            top: 8%;
+        }
+
+        .visual-panel::after {
+            width: 430px;
+            height: 430px;
+            right: -165px;
+            top: 18%;
+        }
+
+        .brand {
+            position: relative;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 13px;
+            width: fit-content;
+            color: #FFF9F2;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 46px;
+            height: 46px;
+            border: 1px solid rgba(255, 255, 255, .22);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, .10);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand-icon svg {
+            width: 25px;
+            height: 25px;
+        }
+
+        .brand-name {
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: -.7px;
+        }
+
+        .brand-name span {
+            color: #ff8b70;
+        }
+
+        .visual-content {
+            position: relative;
+            z-index: 2;
+            max-width: 650px;
+            margin: 45px 0 25px;
+        }
+
+        .visual-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+            color: #ffb29f;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .visual-kicker::before {
+            content: '';
+            width: 27px;
+            height: 1px;
+            background: #ff8b70;
+        }
+
+        .visual-title {
+            max-width: 650px;
+            font-size: clamp(54px, 6.3vw, 94px);
+            font-weight: 700;
+            line-height: .98;
+            letter-spacing: -4px;
+        }
+
+        .visual-title .accent {
+            color: #ff8b70;
+        }
+
+        .visual-subtitle {
+            margin-top: 25px;
+            color: rgba(238, 242, 250, .72);
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        /* Ilustrasi buku dekoratif */
+        .book-art {
+            position: absolute;
+            z-index: 1;
+            right: 6%;
+            bottom: 12%;
+            width: min(39%, 330px);
+            height: 330px;
+            pointer-events: none;
+            transform: rotate(-7deg);
+        }
+
+        .book {
+            position: absolute;
+            width: 190px;
+            height: 250px;
+            border-radius: 8px 15px 15px 8px;
+            box-shadow: 18px 24px 45px rgba(0, 0, 0, .28);
+            transform-origin: bottom center;
+        }
+
+        .book::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 13px;
+            width: 2px;
+            background: rgba(255, 255, 255, .28);
+        }
+
+        .book-one {
+            right: 55px;
+            bottom: 7px;
+            background: linear-gradient(145deg, #e96a4e, #a8322d);
+            transform: rotate(13deg);
+        }
+
+        .book-two {
+            right: 5px;
+            bottom: 22px;
+            background: linear-gradient(145deg, #e2b86e, #a8793f);
+            transform: rotate(25deg);
+        }
+
+        .book-three {
+            right: 102px;
+            bottom: 0;
+            background: linear-gradient(145deg, #7189b5, #354a73);
+            transform: rotate(-5deg);
+        }
+
+        .book-label {
+            position: absolute;
+            top: 54px;
+            left: 29px;
+            right: 15px;
+            color: rgba(255, 255, 255, .9);
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .book-label small {
+            display: block;
+            margin-top: 12px;
+            font-size: 8px;
+            font-weight: 500;
+            letter-spacing: 2px;
+        }
+
+        .visual-footer {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            color: rgba(238, 242, 250, .48);
+            font-size: 11px;
+            letter-spacing: .7px;
+            text-transform: uppercase;
+        }
+
+        .footer-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            margin-right: 8px;
+            border-radius: 50%;
+            background: #ff8b70;
+            vertical-align: 1px;
+        }
+
+        /* PANEL LOGIN */
+        .form-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: clamp(30px, 5vw, 76px);
+            background:
+                radial-gradient(ellipse at 100% 0%, rgba(240, 235, 225, .55), transparent 40%),
+                var(--paper);
+        }
+
+        .form-wrap {
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .mobile-brand {
+            display: none;
+        }
+
+        .form-eyebrow {
+            margin-bottom: 15px;
+            color: var(--brand);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.9px;
+            text-transform: uppercase;
+        }
+
+        .form-title {
+            color: var(--ink);
+            font-size: clamp(34px, 3vw, 43px);
+            font-weight: 700;
+            line-height: 1.12;
+            letter-spacing: -1.5px;
+        }
+
+        .form-subtitle {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.65;
+        }
+
+        .login-form {
+            margin-top: 38px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 9px;
+            color: #303c55;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            top: 50%;
+            left: 16px;
+            width: 19px;
+            height: 19px;
+            color: #9aa2b1;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .form-control {
+            display: block;
+            width: 100%;
+            height: 56px;
+            padding: 0 48px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            outline: none;
+            color: var(--ink);
+            background: var(--field);
+            font-size: 14px;
+            transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+        }
+
+        .form-control::placeholder {
+            color: #a5acb9;
+        }
+
+        .form-control:focus {
+            border-color: rgba(233, 79, 55, .65);
+            background: #FFF9F2;
+            box-shadow: 0 0 0 4px rgba(233, 79, 55, .09);
+        }
+
+        .toggle-password {
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            border: 0;
+            border-radius: 8px;
+            color: #8e97a8;
+            background: transparent;
+            cursor: pointer;
+            transform: translateY(-50%);
+        }
+
+        .toggle-password:hover {
+            color: var(--ink);
+            background: #eceef3;
+        }
+
+        .toggle-password svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-submit {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            height: 56px;
+            margin-top: 8px;
+            border: 0;
+            border-radius: 13px;
+            color: #FFF9F2;
+            background: var(--brand);
+            box-shadow: 0 10px 22px rgba(233, 79, 55, .19);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+        }
+
+        .btn-submit:hover {
+            background: var(--brand-dark);
+            box-shadow: 0 13px 26px rgba(233, 79, 55, .25);
+            transform: translateY(-2px);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .register-row {
+            margin-top: 27px;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .register-row a {
+            margin-left: 4px;
+            color: var(--brand-dark);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .register-row a:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .form-bottom {
+            margin-top: 52px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            color: #a0a6b2;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 24px;
+            padding: 13px 15px;
+            border-radius: 11px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .alert svg {
+            flex: 0 0 18px;
+            width: 18px;
+            height: 18px;
+            margin-top: 1px;
+        }
+
+        .alert-error {
+            border: 1px solid #f3c9c5;
+            color: #a63329;
+            background: #FFF9F2;
+        }
+
+        .alert-success {
+            border: 1px solid #c9e7d4;
+            color: #236b42;
+            background: #effaf3;
+        }
+
+        @media (max-width: 1000px) {
+            .page-shell {
+                grid-template-columns: minmax(0, 1fr) minmax(390px, .9fr);
+            }
+
+            .visual-title {
+                font-size: clamp(52px, 6vw, 76px);
+            }
+
+            .book-art {
+                right: -5%;
+                bottom: 14%;
+                transform: scale(.78) rotate(-7deg);
+                transform-origin: bottom right;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .page-shell {
+                display: flex;
+                flex-direction: column;
+                overflow: visible;
+            }
+
+            .visual-panel {
+                min-height: 290px;
+                padding: 28px 30px 34px;
+            }
+
+            .visual-content {
+                margin: 38px 0 10px;
+            }
+
+            .visual-kicker {
+                margin-bottom: 14px;
+                font-size: 10px;
+            }
+
+            .visual-title {
+                max-width: 420px;
+                font-size: clamp(48px, 9vw, 68px);
+                letter-spacing: -2.5px;
+            }
+
+            .visual-subtitle,
+            .visual-footer,
+            .book-art {
+                display: none;
+            }
+
+            .form-panel {
+                min-height: calc(100vh - 290px);
+                min-height: calc(100svh - 290px);
+                padding: 45px 30px;
+            }
+
+            .form-wrap {
+                max-width: 460px;
+            }
+
+            .form-bottom {
+                margin-top: 38px;
+            }
+        }
+
+        @media (max-width: 460px) {
+            .visual-panel {
+                min-height: 245px;
+                padding: 23px 22px 28px;
+            }
+
+            .brand-icon {
+                width: 40px;
+                height: 40px;
+                border-radius: 12px;
+            }
+
+            .brand-name {
+                font-size: 19px;
+            }
+
+            .visual-content {
+                margin-top: 32px;
+            }
+
+            .visual-title {
+                font-size: 48px;
+            }
+
+            .form-panel {
+                min-height: calc(100vh - 245px);
+                min-height: calc(100svh - 245px);
+                padding: 38px 22px 30px;
+            }
+
+            .form-title {
+                font-size: 34px;
+            }
+
+            .login-form {
+                margin-top: 29px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/app-theme.css}">
+    <style>
+        /* Login: gaya Litverse — panel kuning, form hitam tipis */
+        :root { --ink:#800020; --cream:#F3E6D5; --paper:#FFF9F2; --yellow:#F3E6D5; --orange:#800020; --orange-hover:#800020; }
+        body { background: var(--cream) !important; color: var(--ink) !important; font-family: 'Space Mono','Courier New',monospace !important; }
+        .page-shell { display: flex !important; grid-template-columns: none !important; min-height: 100vh; padding: 40px; align-items: center; justify-content: center; }
+        .visual-panel {
+            display: flex !important; flex: 1 1 50%; min-height: 560px; max-width: 560px;
+            background: var(--yellow) !important; color: var(--ink) !important;
+            border: 1.5px solid var(--ink); padding: 44px !important;
+        }
+        .visual-panel::before, .visual-panel::after, .book-art, .visual-footer { display: none !important; }
+        .visual-panel { overflow: visible !important; min-height: 0 !important; justify-content: flex-start !important; }
+        .visual-title { line-height: 1.12 !important; font-size: 46px !important; }
+        .visual-title .accent { display: inline-block; line-height: 1.12; padding: 2px 8px 4px; margin-top: 4px; }
+        .form-title, .form-eyebrow { line-height: 1.25 !important; }
+        .page-shell { align-items: center !important; }
+
+        .brand-icon { display: none !important; }
+        .brand-name { font-size: 22px; font-weight: 700; color: var(--ink); }
+        .brand-name span { color: var(--ink); }
+        .visual-content { margin: auto 0; }
+        .visual-kicker { color: var(--ink) !important; font-size: 13px !important; letter-spacing: 1px; }
+        .visual-kicker::before { background: var(--ink) !important; }
+        .visual-title { color: var(--ink) !important; font-size: 52px !important; font-weight: 700 !important; letter-spacing: -2px !important; line-height: 1.05 !important; }
+        .visual-title .accent { color: var(--ink) !important; background: var(--orange); padding: 0 6px; border: 1.5px solid var(--ink); }
+        .visual-subtitle { color: var(--ink) !important; font-size: 15px !important; margin-top: 22px !important; }
+        .form-panel { flex: 1 1 50%; max-width: 560px; min-height: 560px !important; display: flex; align-items: center; justify-content: center; padding: 44px !important; background: var(--paper) !important; border: 1.5px solid var(--ink); border-left: 0; }
+        .form-wrap { width: 100%; max-width: 380px !important; }
+        .mobile-brand { display: none !important; }
+        .form-eyebrow { color: var(--ink) !important; font-size: 13px !important; letter-spacing: 1px !important; font-weight: 700 !important; margin-bottom: 10px !important; }
+        .form-title { color: var(--ink) !important; font-size: 30px !important; font-weight: 700 !important; letter-spacing: -.5px !important; line-height: 1.2 !important; }
+        .form-subtitle { color: #800020 !important; font-size: 15px !important; margin-top: 10px !important; }
+        .login-form { margin-top: 30px !important; }
+        .form-label { color: var(--ink) !important; font-size: 14.5px !important; font-weight: 700 !important; margin-bottom: 8px !important; }
+        .form-control { height: 50px !important; border: 1.5px solid var(--ink) !important; border-radius: 0 !important; background: #FFF9F2 !important; color: var(--ink) !important; font-size: 15px !important; padding: 0 14px 0 44px !important; }
+        .form-control:focus { outline: none !important; box-shadow: 4px 4px 0 var(--orange) !important; background: #FFF9F2 !important; }
+        .input-icon { display: none !important; }
+        .toggle-password { color: var(--ink) !important; background: transparent !important; border: 0 !important; }
+        .btn-submit { height: 50px !important; border: 1.5px solid var(--ink) !important; border-radius: 0 !important; background: var(--orange) !important; color: var(--ink) !important; box-shadow: none !important; font-size: 16px !important; font-weight: 700 !important; }
+        .btn-submit:hover { background: var(--orange-hover) !important; transform: none !important; box-shadow: none !important; }
+        .register-row { color: #800020 !important; font-size: 14.5px !important; margin-top: 26px !important; }
+        .register-row a { color: var(--ink) !important; font-weight: 700 !important; text-decoration: none !important; }
+        .form-bottom { border-top: 1.5px solid var(--ink) !important; color: #800020 !important; font-size: 12.5px !important; margin-top: 34px !important; padding-top: 14px !important; }
+        .alert { border: 1.5px solid var(--ink) !important; border-radius: 0 !important; font-size: 14.5px !important; font-weight: 700 !important; padding: 13px 15px !important; }
+        .alert-error { background: var(--danger-soft, #fde4e1) !important; color: var(--ink) !important; }
+        .alert-success { background: #F3E6D5 !important; color: var(--ink) !important; }
+        @media (max-width: 860px) {
+            .page-shell { flex-direction: column; padding: 0; }
+            .visual-panel { max-width: none; min-height: 0; border-left: 0; border-bottom: 1.5px solid var(--ink); padding: 28px !important; }
+            .visual-title { font-size: 38px !important; }
+            .form-panel { max-width: none; min-height: 0; border-left: 1.5px solid var(--ink); border-top: 0; padding: 32px 22px !important; }
+        }
+                body {
+            margin: 0 !important;
+        }
+
+        body::before {
+            left: 0 !important;
+            right: 0 !important;
+            width: auto !important;
+            max-width: none !important;
+            margin: 0 !important;
+            transform: none !important;
+        }
+    
+        /* Kontras: teks krem di atas merah marun */
+        .visual-title .accent { color: #FFF9F2 !important; background: #800020 !important; border: 1.5px solid #800020 !important; }
+        .btn-submit, .btn-submit span, .btn-submit svg { color: #FFF9F2 !important; fill: #FFF9F2 !important; stroke: #FFF9F2 !important; }
+        .btn-submit { background: #800020 !important; border-color: #800020 !important; }
+        .btn-submit:hover { background: #D45060 !important; border-color: #D45060 !important; }
+    </style>
+</head>
+<body>
+
+<main class="page-shell">
+    <!-- Sisi kiri: identitas Tel-u Booooook -->
+    <section class="visual-panel" aria-label="Tel-u Booooook">
+        <a class="brand" th:href="@{/login}" aria-label="Tel-u Booooook - Beranda">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4.5 5.8C7.2 4.9 9.7 5.2 12 6.8V19C9.7 17.4 7.2 17.1 4.5 18V5.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    <path d="M19.5 5.8C16.8 4.9 14.3 5.2 12 6.8V19C14.3 17.4 16.8 17.1 19.5 18V5.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    <path d="M12 6.8V19" stroke="currentColor" stroke-width="1.7"/>
+                </svg>
+            </span>
+            <span class="brand-name">Tel-u <span>Booooook</span></span>
+        </a>
+
+        <div class="visual-content">
+            <div class="visual-kicker">RUANG UNTUK MEMBACA</div>
+            <h1 class="visual-title">Buka halaman,<br><span class="accent">temukan</span><br>cerita.</h1>
+            <p class="visual-subtitle">Satu ruang untuk semua cerita dan pengetahuan yang ingin kamu jelajahi.</p>
+        </div>
+
+        <div class="book-art" aria-hidden="true">
+            <div class="book book-three">
+                <div class="book-label">Ideas<br>to grow<small>VOL. 03</small></div>
+            </div>
+            <div class="book book-one">
+                <div class="book-label">The art<br>of stories<small>READ & DISCOVER</small></div>
+            </div>
+            <div class="book book-two">
+                <div class="book-label">New<br>chapter<small>OPEN A BOOK</small></div>
+            </div>
+        </div>
+
+        <footer class="visual-footer">
+            <span><i class="footer-dot"></i>Telkom University</span>
+            <span>Read · Explore · Repeat</span>
+        </footer>
+    </section>
+
+    <!-- Sisi kanan: form login -->
+    <section class="form-panel" aria-label="Form pendaftaran">
+        <div class="form-wrap">
+            <div class="form-eyebrow">AKUN BARU</div>
+            <h2 class="form-title">Buat akun<br>baru.</h2>
+            <p class="form-subtitle">Daftar untuk mulai meminjam buku di Tel-u Booooook.</p>
+
+            <div class="alert alert-error" role="alert" th:if="${error != null}">
+                <span th:text="${error}">Terjadi kesalahan.</span>
+            </div>
+
+            <form class="login-form" th:action="@{/register}" method="POST">
+                <div class="form-group">
+                    <label class="form-label" for="nim">NIM</label>
+                    <div class="input-wrap">
+                        <input type="text" id="nim" name="nim" class="form-control" placeholder="Masukkan NIM" th:value="${nim}" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="nama">Nama lengkap</label>
+                    <div class="input-wrap">
+                        <input type="text" id="nama" name="nama" class="form-control" placeholder="Masukkan nama lengkap" th:value="${nama}" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <div class="input-wrap">
+                        <input type="email" id="email" name="email" class="form-control" placeholder="Masukkan email" th:value="${email}" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="programStudi">Program studi</label>
+                    <div class="input-wrap">
+                        <input type="text" id="programStudi" name="programStudi" class="form-control" placeholder="Contoh: Informatika" th:value="${programStudi}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Kata sandi</label>
+                    <div class="input-wrap">
+                        <input type="password" id="password" name="password" class="form-control" placeholder="Buat kata sandi" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit"><span>Daftar</span></button>
+            </form>
+
+            <div class="register-row">
+                Sudah memiliki akun?
+                <a th:href="@{/login}">Masuk</a>
+            </div>
+            <div class="form-bottom">&copy; 2026 Tel-u Booooook &middot; Telkom University</div>
+        </div>
+    </section>
+</main>
+
+<script>
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+
+    togglePassword.addEventListener('click', function () {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+        togglePassword.setAttribute('aria-pressed', String(isPassword));
+        togglePassword.setAttribute(
+            'aria-label',
+            isPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
+        );
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" th:with="user=${session.user}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kategori | Tel-u Booooook</title>
+    <link rel="stylesheet" th:href="@{/css/app-theme.css}">
+</head>
+<body>
+<nav class="navbar">
+        <a th:href="@{/dashboard}" class="navbar-brand"><span>Tel-u Booooook</span></a>
+        <div class="navbar-nav">
+            <a th:href="@{/dashboard}" class="nav-link"><span>Dashboard</span></a>
+            <th:block th:if="${user.peran == 'ADMIN'}">
+                <a th:href="@{/buku}" class="nav-link"><span>Data Buku</span></a>
+                <a th:href="@{/kategori}" class="nav-link active"><span>Kategori</span></a>
+                <a th:href="@{/pengguna}" class="nav-link"><span>Data Pengguna</span></a>
+                <a th:href="@{/peminjaman}" class="nav-link"><span>Peminjaman</span></a>
+                <a th:href="@{/kasir}" class="nav-link"><span>Kasir Denda</span></a>
+                <a th:href="@{/pembayaran}" class="nav-link"><span>Riwayat Bayar</span></a>
+                <a th:href="@{/laporan}" class="nav-link"><span>Laporan</span></a>
+            </th:block>
+            <th:block th:unless="${user.peran == 'ADMIN'}">
+                <a th:href="@{/buku}" class="nav-link"><span>Katalog Buku</span></a>
+                <a th:href="@{/peminjaman}" class="nav-link"><span>Peminjaman Saya</span></a>
+                <a th:href="@{/status-riwayat}" class="nav-link"><span>Riwayat</span></a>
+                <a th:href="@{/pembayaran}" class="nav-link"><span>Pembayaran Saya</span></a>
+                <a th:href="@{/notifikasi}" class="nav-link"><span>Notifikasi</span></a>
+            </th:block>
+        </div>
+        <div class="user-nav">
+            <span th:text="${user.nama}">Nama</span>
+            <a th:href="@{/profil}" class="user-profile-link">Profil</a>
+            <span th:classappend="${user.peran == 'ADMIN'} ? 'badge-role badge-admin' : 'badge-role'" th:text="${user.peran}">ROLE</span>
+            <a th:href="@{/logout}" class="btn-logout">Keluar</a>
+        </div>
+    </nav>
+<main class="container">
+    <div class="page-header">
+        <div class="page-title"><h1>Kategori Buku</h1><p>Kelola kategori atau genre buku.</p></div>
+    </div>
+    <div class="alert alert-error" th:if="${error != null}" th:text="${error}">Terjadi kesalahan.</div>
+    <div class="alert alert-success" th:if="${success != null}" th:text="${success}">Berhasil.</div>
+
+    <div class="table-card">
+        <div class="table-toolbar">
+            <form th:action="@{/kategori/simpan}" method="post" class="inline-form">
+                <input type="text" name="namaKategori" class="form-input" placeholder="Nama kategori baru" required>
+                <button type="submit" class="btn-primary">Tambah Kategori</button>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th>ID</th><th>Nama Kategori</th><th>Aksi</th></tr></thead>
+                <tbody>
+                    <tr th:each="k : ${kategoriList}">
+                        <td th:text="${k.idKategori}">1</td>
+                        <td>
+                            <form th:action="@{'/kategori/ubah/' + ${k.idKategori}}" method="post" class="inline-form">
+                                <input type="text" name="namaKategori" class="form-input" th:value="${k.namaKategori}" required>
+                                <button type="submit" class="btn-cancel">Simpan</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form th:action="@{'/kategori/hapus/' + ${k.idKategori}}" method="post"
+                                  onsubmit="return confirm('Hapus kategori ini?');">
+                                <button type="submit" class="btn-action btn-delete">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(kategoriList)}"><td colspan="3" class="empty-cell">Belum ada kategori.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+<footer>&copy; 2026 Tel-u Booooook · Perpustakaan Universitas Telkom</footer>
+</body>
+</html>

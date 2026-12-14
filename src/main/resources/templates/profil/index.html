@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" th:with="user=${session.user}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil | Tel-u Booooook</title>
+    <link rel="stylesheet" th:href="@{/css/app-theme.css}">
+</head>
+<body>
+<nav class="navbar">
+        <a th:href="@{/dashboard}" class="navbar-brand"><span>Tel-u Booooook</span></a>
+        <div class="navbar-nav">
+            <a th:href="@{/dashboard}" class="nav-link"><span>Dashboard</span></a>
+            <th:block th:if="${user.peran == 'ADMIN'}">
+                <a th:href="@{/buku}" class="nav-link"><span>Data Buku</span></a>
+                <a th:href="@{/kategori}" class="nav-link"><span>Kategori</span></a>
+                <a th:href="@{/pengguna}" class="nav-link"><span>Data Pengguna</span></a>
+                <a th:href="@{/peminjaman}" class="nav-link"><span>Peminjaman</span></a>
+                <a th:href="@{/kasir}" class="nav-link"><span>Kasir Denda</span></a>
+                <a th:href="@{/pembayaran}" class="nav-link"><span>Riwayat Bayar</span></a>
+                <a th:href="@{/laporan}" class="nav-link"><span>Laporan</span></a>
+            </th:block>
+            <th:block th:unless="${user.peran == 'ADMIN'}">
+                <a th:href="@{/buku}" class="nav-link"><span>Katalog Buku</span></a>
+                <a th:href="@{/peminjaman}" class="nav-link"><span>Peminjaman Saya</span></a>
+                <a th:href="@{/status-riwayat}" class="nav-link"><span>Riwayat</span></a>
+                <a th:href="@{/pembayaran}" class="nav-link"><span>Pembayaran Saya</span></a>
+                <a th:href="@{/notifikasi}" class="nav-link"><span>Notifikasi</span></a>
+            </th:block>
+        </div>
+        <div class="user-nav">
+            <span th:text="${user.nama}">Nama</span>
+            <a th:href="@{/profil}" class="user-profile-link active">Profil</a>
+            <span th:classappend="${user.peran == 'ADMIN'} ? 'badge-role badge-admin' : 'badge-role'" th:text="${user.peran}">ROLE</span>
+            <a th:href="@{/logout}" class="btn-logout">Keluar</a>
+        </div>
+    </nav>
+<main class="container">
+    <div class="page-header">
+        <div class="page-title"><h1>Profil Saya</h1><p>Lihat dan perbarui data profil Anda.</p></div>
+    </div>
+    <div class="alert alert-error" th:if="${error != null}" th:text="${error}">Terjadi kesalahan.</div>
+    <div class="alert alert-success" th:if="${success != null}" th:text="${success}">Berhasil.</div>
+
+    <div class="profil-grid">
+        <section class="info-card">
+            <h2 class="info-card-header">Data Akun</h2>
+            <div class="profile-row"><span class="profile-label">Nama</span><span class="profile-value" th:text="${user.nama}">-</span></div>
+            <div class="profile-row"><span class="profile-label">NIM</span><span class="profile-value" th:text="${user.nim != null ? user.nim : '-'}">-</span></div>
+            <div class="profile-row"><span class="profile-label">Email</span><span class="profile-value" th:text="${user.email}">-</span></div>
+            <div class="profile-row"><span class="profile-label">Peran</span><span class="profile-value" th:text="${user.peran}">-</span></div>
+            <div class="profile-row"><span class="profile-label">Status</span><span class="profile-value" th:text="${user.status}">-</span></div>
+        </section>
+        <section class="info-card">
+            <h2 class="info-card-header">Ubah Profil</h2>
+            <form th:action="@{/profil/update}" method="post">
+                <div class="form-group">
+                    <label class="form-label" for="noTelepon">No. Telepon</label>
+                    <input type="text" id="noTelepon" name="noTelepon" class="form-input" th:value="${user.noTelepon}" placeholder="Opsional">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="programStudi">Program Studi</label>
+                    <input type="text" id="programStudi" name="programStudi" class="form-input" th:value="${user.programStudi}" placeholder="Opsional">
+                </div>
+                <button type="submit" class="btn-save">Simpan Perubahan</button>
+            </form>
+        </section>
+    </div>
+
+</main>
+<footer>&copy; 2026 Tel-u Booooook · Perpustakaan Universitas Telkom</footer>
+</body>
+</html>

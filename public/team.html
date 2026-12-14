@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F3E6D5">
+  <meta name="description" content="Profil anggota kelompok pengembang Tel-u Boooook.">
+  <title>Profil Anggota | Tel-u Boooook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#800020; --ink-deep:#5C0017; --cream:#F3E6D5; --paper:#FFF9F2; --rose:#D45060; --line:rgba(128,0,32,.3); --font:'Space Mono','Courier New',monospace; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); background:var(--cream); font-family:var(--font); }
+    a { color:inherit; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:22px clamp(20px,6vw,88px); border-bottom:1.5px solid var(--ink); }
+    .brand { font-size:19px; font-weight:700; letter-spacing:-.8px; text-decoration:none; white-space:nowrap; }
+    .brand span { color:var(--rose); }
+    .nav-link { display:inline-flex; align-items:center; min-height:42px; padding:9px 15px; border:1.5px solid var(--ink); background:var(--paper); font-size:11px; font-weight:700; text-decoration:none; transition:.18s ease; }
+    .nav-link:hover { color:var(--paper); background:var(--ink); }
+    main { width:min(1060px,calc(100% - 40px)); margin:0 auto; }
+    .intro { padding:76px 0 42px; }
+    .eyebrow { display:inline-flex; align-items:center; gap:10px; margin-bottom:20px; font-size:11px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; }
+    .eyebrow::before { content:''; width:26px; height:2px; background:var(--rose); }
+    h1 { margin:0; max-width:780px; font-size:clamp(35px,6vw,66px); line-height:1.1; letter-spacing:-3px; }
+    .intro p { max-width:680px; margin:20px 0 0; color:#6E2035; font-size:12px; line-height:1.9; }
+    .team-meta { display:flex; flex-wrap:wrap; gap:10px; margin-top:25px; }
+    .meta-chip { padding:8px 11px; border:1px solid var(--ink); background:rgba(255,249,242,.5); font-size:9px; font-weight:700; letter-spacing:.5px; }
+    .team-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:10px 0 75px; }
+    .member { position:relative; min-height:205px; display:flex; flex-direction:column; justify-content:space-between; padding:23px 25px; border:1.5px solid var(--ink); background:var(--paper); transition:.18s ease; }
+    .member:hover { transform:translate(-3px,-3px); box-shadow:6px 6px 0 var(--ink); }
+    .member-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .member-index { color:var(--rose); font-size:11px; font-weight:700; }
+    .member-symbol { width:36px; height:36px; display:grid; place-items:center; border:1.5px solid var(--ink); background:var(--cream); font-size:15px; font-weight:700; }
+    .member h2 { margin:25px 0 9px; font-size:clamp(15px,2vw,19px); line-height:1.5; overflow-wrap:anywhere; }
+    .member-nim { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; padding-top:13px; border-top:1px solid var(--line); color:#6E2035; font-size:10px; }
+    .member-nim strong { color:var(--ink); font-weight:700; }
+    .back-row { padding:0 0 65px; }
+    .button { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:11px 17px; border:1.5px solid var(--ink); color:var(--paper); background:var(--ink); font-size:11px; font-weight:700; text-decoration:none; transition:.18s ease; }
+    .button:hover { border-color:var(--rose); background:var(--rose); }
+    footer { display:flex; justify-content:space-between; gap:20px; padding:22px clamp(20px,6vw,88px); border-top:1.5px solid var(--ink); color:#6E2035; font-size:9px; }
+    @media(max-width:650px) { .team-grid { grid-template-columns:1fr; } .member { min-height:180px; } .intro { padding-top:55px; } h1 { letter-spacing:-2px; } footer { flex-direction:column; } }
+    @media(max-width:420px) { .topbar { align-items:flex-start; } .brand { font-size:16px; } .nav-link { font-size:9px; padding-inline:9px; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">Tel-u <span>Booooook</span></a>
+    <a class="nav-link" href="index.html">← KEMBALI KE BERANDA</a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="eyebrow">Tim pengembang</div>
+      <h1>Orang di balik <span style="color:var(--rose)">Tel-u Boooook.</span></h1>
+      <p>Halaman ini memperkenalkan anggota kelompok yang mengembangkan Sistem Informasi Manajemen Peminjaman Buku Perpustakaan Universitas Telkom.</p>
+      <div class="team-meta">
+        <span class="meta-chip">4 ANGGOTA KELOMPOK</span>
+        <span class="meta-chip">PROFIL ANGGOTA</span>
+        <span class="meta-chip">UNIVERSITAS TELKOM</span>
+      </div>
+    </section>
+
+    <section class="team-grid" aria-label="Daftar anggota kelompok">
+      <article class="member">
+        <div class="member-top"><span class="member-index">MEMBER / 01</span><span class="member-symbol">A</span></div>
+        <h2>Adam Haydar</h2>
+        <div class="member-nim"><span>Nomor Induk Mahasiswa</span><strong>103112400211</strong></div>
+      </article>
+      <article class="member">
+        <div class="member-top"><span class="member-index">MEMBER / 02</span><span class="member-symbol">A</span></div>
+        <h2>Adhe Yudo Satrio</h2>
+        <div class="member-nim"><span>Nomor Induk Mahasiswa</span><strong>103112400234</strong></div>
+      </article>
+      <article class="member">
+        <div class="member-top"><span class="member-index">MEMBER / 03</span><span class="member-symbol">F</span></div>
+        <h2>Muhammad Fathir Al-Ghozi</h2>
+        <div class="member-nim"><span>Nomor Induk Mahasiswa</span><strong>103112400216</strong></div>
+      </article>
+      <article class="member">
+        <div class="member-top"><span class="member-index">MEMBER / 04</span><span class="member-symbol">N</span></div>
+        <h2>Muhammad Nizar Attamimi</h2>
+        <div class="member-nim"><span>Nomor Induk Mahasiswa</span><strong>103112400246</strong></div>
+      </article>
+    </section>
+
+    <div class="back-row"><a class="button" href="index.html">← Kembali ke halaman utama</a></div>
+  </main>
+
+  <footer>
+    <span>© 2026 Tel-u Boooook · Telkom University</span>
+    <span>Profil anggota kelompok</span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" th:with="user=${session.user}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendapatan Denda | Tel-u Booooook</title>
+    <link rel="stylesheet" th:href="@{/css/app-theme.css}">
+</head>
+<body>
+<nav class="navbar">
+        <a th:href="@{/dashboard}" class="navbar-brand"><span>Tel-u Booooook</span></a>
+        <div class="navbar-nav">
+            <a th:href="@{/dashboard}" class="nav-link"><span>Dashboard</span></a>
+            <a th:href="@{/buku}" class="nav-link"><span>Data Buku</span></a>
+            <a th:href="@{/kategori}" class="nav-link"><span>Kategori</span></a>
+            <a th:href="@{/pengguna}" class="nav-link"><span>Data Pengguna</span></a>
+            <a th:href="@{/peminjaman}" class="nav-link"><span>Peminjaman</span></a>
+            <a th:href="@{/kasir}" class="nav-link"><span>Kasir Denda</span></a>
+            <a th:href="@{/pembayaran}" class="nav-link"><span>Riwayat Bayar</span></a>
+            <a th:href="@{/laporan}" class="nav-link active"><span>Laporan</span></a>
+        </div>
+        <div class="user-nav">
+            <span th:text="${user.nama}">Nama</span>
+            <a th:href="@{/profil}" class="user-profile-link">Profil</a>
+            <span class="badge-role badge-admin" th:text="${user.peran}">ROLE</span>
+            <a th:href="@{/logout}" class="btn-logout">Keluar</a>
+        </div>
+    </nav>
+<main class="container">
+    <div class="page-header">
+        <div class="page-title"><h1>Laporan Pendapatan</h1><p>Berapa pemasukan dari denda dan layanan per periode?</p></div>
+    </div>
+    <div class="tab-row" role="navigation" aria-label="Jenis laporan">
+        <a th:href="@{/laporan}" class="tab-link">Peminjaman</a>
+        <a th:href="@{/laporan/pendapatan}" class="tab-link active" aria-current="page">Pendapatan denda</a>
+    </div>
+    <div class="alert alert-error" th:if="${error != null}" th:text="${error}">Terjadi kesalahan.</div>
+
+    <form method="get" th:action="@{/laporan/pendapatan}" class="filter-row">
+        <label class="form-label" for="mode">Rekap
+            <select id="mode" name="mode" class="form-select">
+                <option value="harian" th:selected="${mode == 'harian'}">Harian</option>
+                <option value="bulanan" th:selected="${mode == 'bulanan'}">Bulanan</option>
+            </select>
+        </label>
+        <label class="form-label" for="start">Dari <input id="start" type="date" name="start" class="form-input" th:value="${start}"></label>
+        <label class="form-label" for="end">Sampai <input id="end" type="date" name="end" class="form-input" th:value="${end}"></label>
+        <button type="submit" class="btn-primary">Tampilkan</button>
+    </form>
+
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-info"><div class="stat-nilai" th:text="'Rp ' + ${#numbers.formatInteger(totalNeto, 1, 'POINT')}">Rp 0</div><p>Pendapatan bersih</p></div></div>
+        <div class="stat-card"><div class="stat-info"><div class="stat-nilai" th:text="'Rp ' + ${#numbers.formatInteger(totalDenda, 1, 'POINT')}">Rp 0</div><p>Dari denda keterlambatan</p></div></div>
+        <div class="stat-card"><div class="stat-info"><div class="stat-nilai" th:text="'Rp ' + ${#numbers.formatInteger(totalDiskon, 1, 'POINT')}">Rp 0</div><p>Diskon dan pembebasan</p></div></div>
+        <div class="stat-card"><div class="stat-info"><div class="stat-nilai" th:text="${totalTransaksi}">0</div><p>Transaksi</p></div></div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th th:text="${mode == 'bulanan'} ? 'Bulan' : 'Tanggal'">Tanggal</th><th class="angka">Transaksi</th><th class="angka">Sebelum diskon</th><th class="angka">Diskon</th><th class="angka">Pendapatan bersih</th><th class="kolom-bar">Perbandingan</th></tr></thead>
+                <tbody>
+                    <tr th:each="r : ${barisList}">
+                        <td th:text="${r.periode}">2026-12-11</td>
+                        <td class="angka" th:text="${r.jumlahTransaksi}">1</td>
+                        <td class="angka" th:text="'Rp ' + ${#numbers.formatInteger(r.bruto, 1, 'POINT')}">Rp 0</td>
+                        <td class="angka" th:text="'Rp ' + ${#numbers.formatInteger(r.diskon, 1, 'POINT')}">Rp 0</td>
+                        <td class="angka" th:text="'Rp ' + ${#numbers.formatInteger(r.neto, 1, 'POINT')}">Rp 0</td>
+                        <td class="kolom-bar"><div class="bar-track"><div class="bar-isi" th:style="'width:' + ${r.barPersen} + '%'"></div></div></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(barisList)}"><td colspan="6" class="empty-cell">Belum ada pembayaran pada periode ini. Coba ubah tanggal, atau catat pembayaran lewat menu Kasir Denda.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer>&copy; 2026 Tel-u Booooook · Perpustakaan Universitas Telkom</footer>
+</body>
+</html>

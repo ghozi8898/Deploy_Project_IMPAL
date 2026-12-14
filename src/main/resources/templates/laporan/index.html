@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" th:with="user=${session.user}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan | Tel-u Booooook</title>
+    <link rel="stylesheet" th:href="@{/css/app-theme.css}">
+</head>
+<body>
+<nav class="navbar">
+        <a th:href="@{/dashboard}" class="navbar-brand"><span>Tel-u Booooook</span></a>
+        <div class="navbar-nav">
+            <a th:href="@{/dashboard}" class="nav-link"><span>Dashboard</span></a>
+            <th:block th:if="${user.peran == 'ADMIN'}">
+                <a th:href="@{/buku}" class="nav-link"><span>Data Buku</span></a>
+                <a th:href="@{/kategori}" class="nav-link"><span>Kategori</span></a>
+                <a th:href="@{/pengguna}" class="nav-link"><span>Data Pengguna</span></a>
+                <a th:href="@{/peminjaman}" class="nav-link"><span>Peminjaman</span></a>
+                <a th:href="@{/kasir}" class="nav-link"><span>Kasir Denda</span></a>
+                <a th:href="@{/pembayaran}" class="nav-link"><span>Riwayat Bayar</span></a>
+                <a th:href="@{/laporan}" class="nav-link active"><span>Laporan</span></a>
+            </th:block>
+            <th:block th:unless="${user.peran == 'ADMIN'}">
+                <a th:href="@{/buku}" class="nav-link"><span>Katalog Buku</span></a>
+                <a th:href="@{/peminjaman}" class="nav-link"><span>Peminjaman Saya</span></a>
+                <a th:href="@{/status-riwayat}" class="nav-link"><span>Riwayat</span></a>
+                <a th:href="@{/pembayaran}" class="nav-link"><span>Pembayaran Saya</span></a>
+                <a th:href="@{/notifikasi}" class="nav-link"><span>Notifikasi</span></a>
+            </th:block>
+        </div>
+        <div class="user-nav">
+            <span th:text="${user.nama}">Nama</span>
+            <a th:href="@{/profil}" class="user-profile-link">Profil</a>
+            <span th:classappend="${user.peran == 'ADMIN'} ? 'badge-role badge-admin' : 'badge-role'" th:text="${user.peran}">ROLE</span>
+            <a th:href="@{/logout}" class="btn-logout">Keluar</a>
+        </div>
+    </nav>
+<main class="container">
+    <div class="page-header">
+        <div class="page-title"><h1>Laporan Peminjaman</h1><p>Rekap transaksi berdasarkan periode.</p></div>
+    </div>
+    <div class="tab-row" role="navigation" aria-label="Jenis laporan">
+        <a th:href="@{/laporan}" class="tab-link active" aria-current="page">Peminjaman</a>
+        <a th:href="@{/laporan/pendapatan}" class="tab-link">Pendapatan denda</a>
+    </div>
+    <div class="alert alert-error" th:if="${error != null}" th:text="${error}">Terjadi kesalahan.</div>
+    <div class="alert alert-success" th:if="${success != null}" th:text="${success}">Berhasil.</div>
+
+    <form method="get" th:action="@{/laporan}" class="filter-row">
+        <label class="form-label">Dari <input type="date" name="start" class="form-input" th:value="${start}"></label>
+        <label class="form-label">Sampai <input type="date" name="end" class="form-input" th:value="${end}"></label>
+        <button type="submit" class="btn-primary">Tampilkan</button>
+    </form>
+    <div class="table-card">
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th>Kode Transaksi</th><th>Peminjam</th><th>Tgl Pinjam</th><th>Jatuh Tempo</th><th>Status</th><th>Buku</th></tr></thead>
+                <tbody>
+                    <tr th:each="p : ${laporanList}">
+                        <td th:text="${p.kodeTransaksi}">TRX</td>
+                        <td>
+                            <span th:text="${p.peminjam.nama}">Nama</span>
+                            <br><small th:text="${p.peminjam.nim}">NIM</small>
+                        </td>
+                        <td th:text="${#temporals.format(p.tglPinjam, 'dd MMM yyyy')}">-</td>
+                        <td th:text="${#temporals.format(p.tglJatuhTempo, 'dd MMM yyyy')}">-</td>
+                        <td><span class="badge" th:text="${p.status}">BERJALAN</span></td>
+                        <td>
+                            <div th:each="d : ${p.detailList}">
+                                <span th:text="${d.buku.judul}">Judul</span>
+                                · <span th:text="${d.status}">status</span>
+                                <span th:if="${d.hariTerlambat != null and d.hariTerlambat > 0}" th:text="'· terlambat ' + ${d.hariTerlambat} + ' hari'"></span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(laporanList)}"><td colspan="6" class="empty-cell">Data tidak tersedia.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+<footer>&copy; 2026 Tel-u Booooook · Perpustakaan Universitas Telkom</footer>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" th:with="user=${session.user}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Bayar QRIS ' + ${p.noStruk} + ' | Tel-u Booooook'">Bayar QRIS | Tel-u Booooook</title>
+    <link rel="stylesheet" th:href="@{/css/app-theme.css}">
+</head>
+<body>
+<nav class="navbar">
+        <a th:href="@{/dashboard}" class="navbar-brand"><span>Tel-u Booooook</span></a>
+        <div class="navbar-nav">
+            <a th:href="@{/dashboard}" class="nav-link"><span>Dashboard</span></a>
+            <th:block th:if="${user.peran == 'ADMIN'}">
+                <a th:href="@{/buku}" class="nav-link"><span>Data Buku</span></a>
+                <a th:href="@{/kategori}" class="nav-link"><span>Kategori</span></a>
+                <a th:href="@{/pengguna}" class="nav-link"><span>Data Pengguna</span></a>
+                <a th:href="@{/peminjaman}" class="nav-link"><span>Peminjaman</span></a>
+                <a th:href="@{/kasir}" class="nav-link"><span>Kasir Denda</span></a>
+                <a th:href="@{/pembayaran}" class="nav-link active"><span>Riwayat Bayar</span></a>
+                <a th:href="@{/laporan}" class="nav-link"><span>Laporan</span></a>
+            </th:block>
+            <th:block th:unless="${user.peran == 'ADMIN'}">
+                <a th:href="@{/buku}" class="nav-link"><span>Katalog Buku</span></a>
+                <a th:href="@{/peminjaman}" class="nav-link"><span>Peminjaman Saya</span></a>
+                <a th:href="@{/status-riwayat}" class="nav-link"><span>Riwayat</span></a>
+                <a th:href="@{/pembayaran}" class="nav-link active"><span>Pembayaran Saya</span></a>
+                <a th:href="@{/notifikasi}" class="nav-link"><span>Notifikasi</span></a>
+            </th:block>
+        </div>
+        <div class="user-nav">
+            <span th:text="${user.nama}">Nama</span>
+            <a th:href="@{/profil}" class="user-profile-link">Profil</a>
+            <span th:classappend="${user.peran == 'ADMIN'} ? 'badge-role badge-admin' : 'badge-role'" th:text="${user.peran}">ROLE</span>
+            <a th:href="@{/logout}" class="btn-logout">Keluar</a>
+        </div>
+    </nav>
+<main class="container">
+    <div class="page-header">
+        <div class="page-title">
+            <h1>Bayar dengan QRIS</h1>
+            <p>Pindai kode di bawah, lalu konfirmasi pembayaran.</p>
+        </div>
+        <a class="btn-cancel" th:href="@{/peminjaman}" th:if="${user.peran != 'ADMIN'}">Kembali ke Peminjaman</a>
+        <a class="btn-cancel" th:href="@{/pembayaran}" th:if="${user.peran == 'ADMIN'}">Riwayat bayar</a>
+    </div>
+    <div class="alert alert-error" th:if="${error != null}" th:text="${error}">Terjadi kesalahan.</div>
+    <div class="alert alert-success" th:if="${info != null}" th:text="${info}">Info.</div>
+
+    <div class="qris-layout">
+        <!-- Kartu QRIS -->
+        <section class="qris-kartu" aria-label="Kode QRIS">
+            <header class="qris-kepala">
+                <strong class="qris-merek">QRIS</strong>
+                <span class="status-chip" th:classappend="'status-' + ${p.status}" th:text="${p.status}">PENDING</span>
+            </header>
+            <div class="qris-kode-wrap" th:classappend="${p.pending} ? '' : 'qris-mati'">
+                <div th:utext="${qrSvg}"></div>
+            </div>
+            <p class="qris-merchant">Perpustakaan Universitas Telkom</p>
+            <p class="qris-nominal" th:text="'Rp ' + ${#numbers.formatInteger(p.total, 1, 'POINT')}">Rp 5.000</p>
+            <dl class="qris-meta">
+                <div><dt>Kode transaksi</dt><dd th:text="${p.noStruk}">STR-20261211-0001</dd></div>
+                <div><dt>Atas nama</dt><dd th:text="${p.anggota.nama}">Nama</dd></div>
+                <div th:if="${p.pending}"><dt>Berlaku</dt><dd><span id="hitungMundur" th:attr="data-sisa=${sisaDetik}" aria-live="off">--:--</span></dd></div>
+            </dl>
+            <p class="qris-catatan">Ini kode simulasi untuk keperluan demo. Tidak bisa dipindai aplikasi pembayaran sungguhan.</p>
+        </section>
+
+        <!-- Rincian dan aksi -->
+        <section class="qris-samping">
+            <div class="kasir-panel">
+                <h2 class="kasir-judul">Rincian tagihan</h2>
+                <div class="table-responsive">
+                    <table class="kasir-tabel-kecil">
+                        <thead><tr><th>Item</th><th class="angka">Subtotal</th></tr></thead>
+                        <tbody>
+                            <tr th:each="d : ${p.detailList}">
+                                <td><span th:text="${d.namaItem}">Denda</span><br><small th:text="${d.jumlah} + ' ' + ${d.satuan} + ' x Rp ' + ${#numbers.formatInteger(d.hargaSatuan, 1, 'POINT')}">3 hari x Rp 1.000</small></td>
+                                <td class="angka" th:text="'Rp ' + ${#numbers.formatInteger(d.subtotal, 1, 'POINT')}">Rp 3.000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="kasir-ringkas">
+                    <div class="kasir-ringkas-baris kasir-total"><span>Total bayar</span><span th:text="'Rp ' + ${#numbers.formatInteger(p.total, 1, 'POINT')}">Rp 5.000</span></div>
+                </div>
+            </div>
+
+            <div class="kasir-panel" th:if="${p.pending and pemilik}">
+                <h2 class="kasir-judul">Cara bayar (simulasi)</h2>
+                <ol class="qris-langkah">
+                    <li>Buka aplikasi pembayaran di ponselmu.</li>
+                    <li>Pindai kode QRIS di sebelah kiri. Untuk demo, anggap saja sudah dipindai.</li>
+                    <li>Tekan <strong>Simulasikan Pembayaran</strong> di bawah. Sistem akan memeriksa ke gateway tiruan lalu mengubah status menjadi PAID.</li>
+                </ol>
+                <div class="kasir-aksi">
+                    <form method="post" th:action="@{/pembayaran/{id}/batal(id=${p.idPembayaran})}">
+                        <button type="submit" class="btn-cancel">Batalkan</button>
+                    </form>
+                    <form method="post" th:action="@{/pembayaran/{id}/simulasi(id=${p.idPembayaran})}">
+                        <button type="submit" class="btn-primary">Simulasikan Pembayaran</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="kasir-panel" th:unless="${p.pending}">
+                <h2 class="kasir-judul" th:text="${p.status == 'EXPIRED'} ? 'Waktu pembayaran habis' : 'Pembayaran dibatalkan'">Status</h2>
+                <p class="kasir-catatan">Denda belum dibayar dan masih tercatat. Buat tagihan baru dari halaman Peminjaman kapan saja.</p>
+                <div class="kasir-aksi"><a class="btn-primary" th:href="@{/peminjaman}">Ke halaman Peminjaman</a></div>
+            </div>
+
+            <div class="kasir-panel" th:if="${p.pending and !pemilik}">
+                <p class="kasir-catatan">Transaksi ini milik anggota lain dan menunggu dibayar oleh yang bersangkutan.</p>
+            </div>
+        </section>
+    </div>
+</main>
+<footer>&copy; 2026 Tel-u Booooook · Perpustakaan Universitas Telkom</footer>
+<script>
+    (function () {
+        var el = document.getElementById('hitungMundur');
+        if (!el) return;
+        var sisa = parseInt(el.getAttribute('data-sisa'), 10) || 0;
+        function tampil() {
+            var m = Math.floor(sisa / 60), s = sisa % 60;
+            el.textContent = sisa > 0 ? (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s : 'Waktu habis';
+        }
+        tampil();
+        var t = setInterval(function () {
+            sisa -= 1;
+            tampil();
+            if (sisa <= 0) { clearInterval(t); setTimeout(function () { location.reload(); }, 1200); }
+        }, 1000);
+    })();
+</script>
+</body>
+</html>
