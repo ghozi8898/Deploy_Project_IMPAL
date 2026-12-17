@@ -53,7 +53,9 @@ public class StrukPdfService {
         }
         b.add(kiriKanan("TOTAL", "Rp " + KasirService.rupiah(p.getTotal())));
         b.add(kiriKanan("Bayar (" + p.getMetode() + ")", "Rp " + KasirService.rupiah(p.getDibayar())));
-        b.add(kiriKanan("Kembalian", "Rp " + KasirService.rupiah(p.getKembalian())));
+        if (p.getKembalian() > 0) {
+            b.add(kiriKanan("Kembalian", "Rp " + KasirService.rupiah(p.getKembalian())));
+        }
         b.add(garis);
         b.add(kiriKanan("Status", p.isPaid() ? "LUNAS (PAID)" : p.getStatus()));
         if (p.getRefQris() != null) {

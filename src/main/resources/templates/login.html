@@ -617,7 +617,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" th:href="@{/css/app-theme.css}">}
+    <link rel="stylesheet" th:href="@{/css/app-theme.css}">
     <style>
         /* Login: gaya Litverse — panel kuning, form hitam tipis */
         :root { --ink:#800020; --cream:#F3E6D5; --paper:#FFF9F2; --yellow:#F3E6D5; --orange:#800020; --orange-hover:#800020; }
@@ -691,7 +691,7 @@
         .btn-submit:hover { background: #D45060 !important; border-color: #D45060 !important; }
     </style>
 </head>
-<body>
+<body class="auth-page">
 
 <main class="page-shell">
     <!-- Sisi kiri: identitas Tel-u Booooook -->
@@ -711,6 +711,7 @@
             <div class="visual-kicker">RUANG UNTUK MEMBACA</div>
             <h1 class="visual-title">Buka halaman,<br><span class="accent">temukan</span><br>cerita.</h1>
             <p class="visual-subtitle">Satu ruang untuk semua cerita dan pengetahuan yang ingin kamu jelajahi.</p>
+            <div class="spines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
 
         <div class="book-art" aria-hidden="true">

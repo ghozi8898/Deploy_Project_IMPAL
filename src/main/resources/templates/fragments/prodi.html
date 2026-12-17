@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Opsi dropdown program studi, dikelompokkan per fakultas. Pakai di dalam <select>. -->
+<th:block th:fragment="opsi(nilai)">
+    <option value="" th:selected="${nilai == null or nilai == ''}">Pilih program studi</option>
+    <optgroup th:each="f : ${fakultasProdi}" th:label="${f.key}">
+        <option th:each="p : ${f.value}" th:value="${p}" th:text="${p}" th:selected="${p == nilai}">Program studi</option>
+    </optgroup>
+</th:block>
+</body>
+</html>

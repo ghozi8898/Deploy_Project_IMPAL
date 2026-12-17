@@ -1,4 +1,4 @@
-/* Kasir denda: cari kode, keranjang, diskon, uang, kembalian.
+/* Kasir denda: cari kode, keranjang, total. Pembayaran hanya QRIS dan tanpa diskon.
    Angka di sini hanya untuk tampilan. Server menghitung ulang semuanya saat bayar. */
 (function (root) {
     'use strict';
@@ -14,22 +14,15 @@
         return (neg ? '-Rp ' : 'Rp ') + out;
     }
 
-    function hitung(cart, diskonPersen) {
-        var subtotal = 0;
-        for (var i = 0; i < cart.length; i++) subtotal += cart[i].harga * cart[i].jumlah;
-        var diskon = Math.floor(subtotal * diskonPersen / 100);
-        return { subtotal: subtotal, diskon: diskon, total: subtotal - diskon };
+    function hitung(cart) {
+        var total = 0;
+        for (var i = 0; i < cart.length; i++) total += cart[i].harga * cart[i].jumlah;
+        return { total: total };
     }
 
     /* Mengembalikan pesan masalah, atau null kalau boleh dibayar. */
-    function validasi(cart, diskonPersen, alasan, metode, uang) {
+    function validasi(cart) {
         if (!cart.length) return 'Keranjang masih kosong.';
-        var h = hitung(cart, diskonPersen);
-        if (diskonPersen > 0 && !String(alasan || '').trim()) return 'Isi alasan untuk diskon atau pembebasan denda.';
-        if (metode === 'TUNAI') {
-            if (uang === '' || uang === null || isNaN(uang)) return h.total === 0 ? null : 'Masukkan jumlah uang.';
-            if (uang < h.total) return 'Uang kurang ' + formatRp(h.total - uang) + '.';
-        }
         return null;
     }
 
@@ -70,15 +63,12 @@
 
     var el = function (id) { return document.getElementById(id); };
     var isi = el('isiKeranjang'), tabel = el('tabelKeranjang'), kosong = el('keranjangKosong');
-    var selDiskon = el('pilihDiskon'), inAlasan = el('inputAlasan'), inUang = el('inputUang');
     var btnBayar = el('btnBayar'), pesan = el('pesanForm');
 
     try { cart = JSON.parse(sessionStorage.getItem(kunci) || '[]'); } catch (e) { cart = []; }
     if (!Array.isArray(cart)) cart = [];
 
     function simpan() { try { sessionStorage.setItem(kunci, JSON.stringify(cart)); } catch (e) { /* abaikan */ } }
-    function metode() { return document.querySelector('input[name="metode"]:checked').value; }
-    function diskon() { return parseInt(selDiskon.value, 10) || 0; }
 
     function sel(teks, kelas) {
         var td = document.createElement('td');
@@ -128,35 +118,9 @@
     }
 
     function segarkan() {
-        var d = diskon();
-        var h = hitung(cart, d);
-        el('outSubtotal').textContent = formatRp(h.subtotal);
-        el('barisDiskon').hidden = d === 0;
-        el('lblDiskon').textContent = d === 100 ? 'Bebas denda 100%' : 'Diskon ' + d + '%';
-        el('outDiskon').textContent = '-' + formatRp(h.diskon);
-        el('outTotal').textContent = formatRp(h.total);
-        el('barisAlasan').hidden = d === 0;
-        var qris = metode() === 'QRIS';
-        el('barisUang').hidden = qris;
-        el('infoQris').hidden = !qris;
-
-        var uang = inUang.value === '' ? '' : Number(inUang.value);
-        var kemb = el('outKembalian');
-        if (qris) {
-            kemb.textContent = '';
-        } else if (uang === '' || isNaN(uang)) {
-            kemb.textContent = h.total === 0 ? 'Tidak ada yang perlu dibayar.' : 'Masukkan jumlah uang.';
-            kemb.className = 'kasir-kembalian';
-        } else if (uang < h.total) {
-            kemb.textContent = 'Uang kurang ' + formatRp(h.total - uang) + '.';
-            kemb.className = 'kasir-kembalian kurang';
-        } else {
-            kemb.textContent = 'Kembalian ' + formatRp(uang - h.total);
-            kemb.className = 'kasir-kembalian cukup';
-        }
-        var masalah = validasi(cart, d, inAlasan.value, metode(), uang);
-        btnBayar.disabled = masalah !== null;
-        pesan.textContent = (cart.length && d > 0 && !inAlasan.value.trim()) ? 'Isi alasan untuk diskon atau pembebasan denda.' : '';
+        el('outTotal').textContent = formatRp(hitung(cart).total);
+        btnBayar.disabled = validasi(cart) !== null;
+        pesan.textContent = '';
     }
 
     function tampilHasil(teks, kelas) {
@@ -204,7 +168,7 @@
     el('formKode').addEventListener('submit', function (e) {
         e.preventDefault();
         var kode = el('inputKode').value.trim();
-        if (!kode) { tampilHasil('Ketik kode buku atau kode layanan dulu.', 'galat'); return; }
+        if (!kode) { tampilHasil('Ketik kode buku atau kode DENDA dulu.', 'galat'); return; }
         tampilHasil('Mencari ' + kode + '...', '');
         fetch(apiUrl + '?kode=' + encodeURIComponent(kode) + '&anggota=' + encodeURIComponent(anggota), { credentials: 'same-origin' })
             .then(function (r) { return r.json(); })
@@ -219,14 +183,10 @@
         });
     });
 
-    selDiskon.addEventListener('change', segarkan);
-    inAlasan.addEventListener('input', segarkan);
-    inUang.addEventListener('input', segarkan);
-    Array.prototype.forEach.call(document.querySelectorAll('input[name="metode"]'), function (r) { r.addEventListener('change', segarkan); });
     el('btnKosongkan').addEventListener('click', function () { cart = []; simpan(); gambar(); segarkan(); });
 
     el('formBayar').addEventListener('submit', function (e) {
-        var masalah = validasi(cart, diskon(), inAlasan.value, metode(), inUang.value === '' ? '' : Number(inUang.value));
+        var masalah = validasi(cart);
         if (masalah) { e.preventDefault(); pesan.textContent = masalah; return; }
         var tujuan = el('isiHidden');
         tujuan.textContent = '';
@@ -237,7 +197,6 @@
                 tujuan.appendChild(h);
             });
         });
-        if (metode() === 'QRIS') inUang.value = '0';
     });
 
     gambar();

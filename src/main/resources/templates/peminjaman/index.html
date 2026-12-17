@@ -694,7 +694,7 @@
         <div class="page-header">
             <div class="page-title">
                 <h1 th:text="${user.peran == 'ADMIN' ? 'Dashboard Transaksi Peminjaman' : 'Riwayat & Peminjaman Buku Saya'}">Dashboard Transaksi Peminjaman</h1>
-                <p th:text="${user.peran == 'ADMIN' ? 'Kelola sirkulasi peminjaman buku (1–3 buku per transaksi), jatuh tempo 7 hari, dan pengembalian buku.' : 'Ajukan peminjaman buku baru (1–3 buku per transaksi) serta pantau status dan riwayat pengembalian buku Anda.'}">Kelola sirkulasi peminjaman buku (1–3 buku per transaksi), jatuh tempo 7 hari, dan pengembalian buku.</p>
+                <p th:text="${user.peran == 'ADMIN' ? 'Kelola sirkulasi peminjaman buku (1–3 buku per transaksi), jatuh tempo maksimal 7 hari, dan pengembalian buku.' : 'Ajukan peminjaman buku baru (1–3 buku per transaksi) serta pantau status dan riwayat pengembalian buku Anda.'}">Kelola sirkulasi peminjaman buku (1–3 buku per transaksi), jatuh tempo 7 hari, dan pengembalian buku.</p>
             </div>
             <button class="btn-primary" onclick="openTambahModal()">
                 <span th:text="${user.peran == 'ADMIN' ? ' Buat Peminjaman Baru' : ' Ajukan Peminjaman Baru'}"> Buat Peminjaman Baru</span>
@@ -842,6 +842,7 @@
                                             th:data-kode="${p.kodeTransaksi}"
                                             th:data-peminjam="${p.peminjam != null ? p.peminjam.nama : '-'}"
                                             th:data-tempo="${p.tglJatuhTempo}"
+                                            th:data-pinjam="${p.tglPinjam}"
                                             th:data-status="${p.status}"
                                             onclick="openEditModal(this)">
                                          Edit
@@ -922,8 +923,8 @@
                             <input type="date" name="tglPinjam" id="inputTglPinjam" class="form-input" th:value="${todayDate}" required onchange="autoSetDueDate()">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Tanggal Jatuh Tempo <span class="req">*</span> <span class="hint">(Standar: +7 hari)</span></label>
-                            <input type="date" name="tglJatuhTempo" id="inputTglTempo" class="form-input" th:value="${defaultDueDate}" required>
+                            <label class="form-label">Tanggal Jatuh Tempo <span class="req">*</span> <span class="hint">(Maksimal 7 hari, lewat itu kena denda)</span></label>
+                            <input type="date" name="tglJatuhTempo" id="inputTglTempo" class="form-input" th:value="${defaultDueDate}" th:attr="min=${todayDate},max=${defaultDueDate}" required>
                         </div>
 
                         <!-- Pemilihan Buku -->
@@ -977,7 +978,7 @@
                             <input type="text" id="editPeminjamNama" class="form-input" readonly>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Tanggal Jatuh Tempo <span class="req">*</span></label>
+                            <label class="form-label">Tanggal Jatuh Tempo <span class="req">*</span> <span class="hint">(maksimal 7 hari dari tanggal pinjam)</span></label>
                             <input type="date" name="tglJatuhTempo" id="editTglTempo" class="form-input" required>
                         </div>
                         <div class="form-group">
@@ -1012,7 +1013,13 @@
             document.getElementById('editIdPeminjaman').value = id;
             document.getElementById('editKodeTransaksi').value = kode;
             document.getElementById('editPeminjamNama').value = peminjam;
-            document.getElementById('editTglTempo').value = tempo;
+            const pinjam = button.getAttribute('data-pinjam');
+            const editTempo = document.getElementById('editTglTempo');
+            editTempo.value = tempo;
+            if (pinjam) {
+                editTempo.min = pinjam;
+                editTempo.max = tambahHari(pinjam, 7);
+            }
             document.getElementById('editStatusTransaksi').value = status;
 
             document.getElementById('modalEdit').classList.add('active');
@@ -1050,6 +1057,12 @@
             return true;
         }
 
+        function tambahHari(iso, n) {
+            const d = new Date(iso + 'T00:00:00');
+            d.setDate(d.getDate() + n);
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
         function autoSetDueDate() {
             const pinjamInput = document.getElementById('inputTglPinjam').value;
             if (pinjamInput) {
@@ -1058,7 +1071,10 @@
                 const yyyy = date.getFullYear();
                 const mm = String(date.getMonth() + 1).padStart(2, '0');
                 const dd = String(date.getDate()).padStart(2, '0');
-                document.getElementById('inputTglTempo').value = `${yyyy}-${mm}-${dd}`;
+                const tempo = document.getElementById('inputTglTempo');
+                tempo.value = `${yyyy}-${mm}-${dd}`;
+                tempo.min = pinjamInput;
+                tempo.max = `${yyyy}-${mm}-${dd}`;
             }
         }
 

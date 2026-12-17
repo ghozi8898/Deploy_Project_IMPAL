@@ -60,9 +60,32 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="programStudi">Program Studi</label>
-                    <input type="text" id="programStudi" name="programStudi" class="form-input" th:value="${user.programStudi}" placeholder="Opsional">
+                    <select id="programStudi" name="programStudi" class="form-select">
+                        <th:block th:replace="~{fragments/prodi :: opsi(${user.programStudi})}"></th:block>
+                        <option th:if="${prodiDiLuarDaftar}"
+                                th:value="${user.programStudi}" th:text="${user.programStudi}" selected>Nilai lama</option>
+                    </select>
                 </div>
                 <button type="submit" class="btn-save">Simpan Perubahan</button>
+            </form>
+        </section>
+        <section class="info-card profil-email">
+            <h2 class="info-card-header">Ganti Email</h2>
+            <p class="form-hint">Email dipakai untuk masuk. Setelah diganti, masuk dengan email baru. Kata sandi saat ini diminta supaya orang lain tidak bisa mengganti emailmu.</p>
+            <form th:action="@{/profil/email}" method="post">
+                <div class="form-group">
+                    <label class="form-label" for="emailSekarang">Email terdaftar</label>
+                    <input type="email" id="emailSekarang" class="form-input" th:value="${user.email}" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="emailBaru">Email baru</label>
+                    <input type="email" id="emailBaru" name="emailBaru" class="form-input" placeholder="nama@gmail.com" autocomplete="email" maxlength="100" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="kataSandi">Kata sandi saat ini</label>
+                    <input type="password" id="kataSandi" name="kataSandi" class="form-input" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn-save">Ganti Email</button>
             </form>
         </section>
     </div>

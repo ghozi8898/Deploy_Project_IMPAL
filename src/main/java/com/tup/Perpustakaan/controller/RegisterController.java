@@ -1,5 +1,6 @@
 package com.tup.Perpustakaan.controller;
 
+import com.tup.Perpustakaan.config.ProgramStudiCatalog;
 import com.tup.Perpustakaan.model.Pengguna;
 import com.tup.Perpustakaan.repository.PenggunaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,11 +35,20 @@ public class RegisterController {
                                   @RequestParam(value = "programStudi", required = false) String programStudi,
                                   @RequestParam("password") String password,
                                   Model model) {
-        model.addAttribute("nim", nim);
+        model.addAttribute("nim", nim == null ? "" : nim.trim());
         model.addAttribute("nama", nama);
         model.addAttribute("email", email);
         model.addAttribute("programStudi", programStudi);
 
+        nim = nim == null ? "" : nim.trim();
+        if (!nim.matches("\\d{1,20}")) {
+            model.addAttribute("error", "NIM hanya boleh berisi angka.");
+            return "register";
+        }
+        if (!ProgramStudiCatalog.valid(programStudi)) {
+            model.addAttribute("error", "Pilih program studi dari daftar yang tersedia.");
+            return "register";
+        }
         if (penggunaRepository.existsByEmail(email)) {
             model.addAttribute("error", "Email sudah terdaftar.");
             return "register";

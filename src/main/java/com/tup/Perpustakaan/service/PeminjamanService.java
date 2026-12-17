@@ -20,6 +20,9 @@ import java.util.*;
 @Service
 public class PeminjamanService {
 
+    /** Lama pinjam maksimal. Lewat dari ini dihitung terlambat dan kena denda. */
+    public static final int MAKS_HARI_PINJAM = 7;
+
     private final PeminjamanRepository peminjamanRepository;
     private final DetailPeminjamanRepository detailPeminjamanRepository;
     private final PenggunaRepository penggunaRepository;
@@ -137,6 +140,10 @@ public class PeminjamanService {
         }
         if (tglJatuhTempo.isBefore(tglPinjam)) {
             throw new IllegalArgumentException("Tanggal jatuh tempo tidak boleh sebelum tanggal pinjam!");
+        }
+        if (tglJatuhTempo.isAfter(tglPinjam.plusDays(MAKS_HARI_PINJAM))) {
+            throw new IllegalArgumentException("Lama peminjaman maksimal " + MAKS_HARI_PINJAM
+                    + " hari. Jatuh tempo paling lambat " + tglPinjam.plusDays(MAKS_HARI_PINJAM) + ". Lewat dari itu dihitung terlambat dan kena denda.");
         }
 
         // Validasi setiap buku: harus ada di database, statusData AKTIF, dan statusKetersediaan TERSEDIA
@@ -270,6 +277,13 @@ public class PeminjamanService {
         if (tglJatuhTempo != null) {
             if (peminjaman.getTglPinjam() != null && tglJatuhTempo.isBefore(peminjaman.getTglPinjam())) {
                 throw new IllegalArgumentException("Tanggal jatuh tempo tidak boleh sebelum tanggal pinjam!");
+            }
+            // Batas 7 hari hanya diperiksa kalau tanggalnya memang diubah, supaya data lama tetap bisa diedit statusnya.
+            boolean berubah = !tglJatuhTempo.equals(peminjaman.getTglJatuhTempo());
+            if (berubah && peminjaman.getTglPinjam() != null
+                    && tglJatuhTempo.isAfter(peminjaman.getTglPinjam().plusDays(MAKS_HARI_PINJAM))) {
+                throw new IllegalArgumentException("Lama peminjaman maksimal " + MAKS_HARI_PINJAM
+                        + " hari. Jatuh tempo paling lambat " + peminjaman.getTglPinjam().plusDays(MAKS_HARI_PINJAM) + ".");
             }
             peminjaman.setTglJatuhTempo(tglJatuhTempo);
         }

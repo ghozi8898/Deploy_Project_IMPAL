@@ -33,7 +33,7 @@ public class KasirService {
 
     public static final String KODE_DENDA = "DENDA";
     public static final long TARIF_DENDA_DEFAULT = 1000L;
-    public static final int[] DISKON_DIIZINKAN = {0, 25, 50, 100};
+    public static final String METODE_BAYAR = "QRIS";
     public static final int JUMLAH_MAKSIMAL = 9999;
 
     private final LayananBiayaRepository layananBiayaRepository;
@@ -249,12 +249,11 @@ public class KasirService {
     // ------------------------------------------------------------------
 
     /**
-     * Fitur 2, 3, 5, 6: hitung total dari keranjang, terapkan diskon, validasi uang, lalu simpan struk.
+     * Fitur 2, 3, 5, 6: hitung total dari keranjang lalu simpan struk. Pembayaran hanya lewat QRIS dan tanpa diskon.
      * Semua harga dibaca ulang dari database, angka dari browser tidak dipercaya.
      */
     @Transactional
-    public Pembayaran proses(Integer idAnggota, Pengguna kasir, List<BarisBayar> baris, String metode,
-                             int diskonPersen, String alasan, long uangDibayar) {
+    public Pembayaran proses(Integer idAnggota, Pengguna kasir, List<BarisBayar> baris) {
         if (idAnggota == null) {
             throw new IllegalArgumentException("Pilih anggota terlebih dahulu.");
         }
@@ -262,28 +261,6 @@ public class KasirService {
                 .orElseThrow(() -> new IllegalArgumentException("Anggota tidak ditemukan."));
         if (baris == null || baris.isEmpty()) {
             throw new IllegalArgumentException("Keranjang masih kosong.");
-        }
-
-        String metodeBersih = metode == null ? "TUNAI" : metode.trim().toUpperCase();
-        if (!"TUNAI".equals(metodeBersih) && !"QRIS".equals(metodeBersih)) {
-            throw new IllegalArgumentException("Metode pembayaran tidak dikenal.");
-        }
-
-        boolean diskonSah = false;
-        for (int d : DISKON_DIIZINKAN) {
-            if (d == diskonPersen) {
-                diskonSah = true;
-            }
-        }
-        if (!diskonSah) {
-            throw new IllegalArgumentException("Pilihan diskon tidak valid.");
-        }
-        String alasanBersih = alasan == null ? "" : alasan.trim();
-        if (diskonPersen > 0 && alasanBersih.isEmpty()) {
-            throw new IllegalArgumentException("Alasan wajib diisi untuk diskon atau pembebasan denda.");
-        }
-        if (alasanBersih.length() > 200) {
-            alasanBersih = alasanBersih.substring(0, 200);
         }
 
         Pembayaran p = new Pembayaran();
@@ -322,37 +299,22 @@ public class KasirService {
             subtotal += dp.getSubtotal();
         }
 
-        long diskonNominal = subtotal * diskonPersen / 100L;
-        long total = subtotal - diskonNominal;
-
-        long dibayar;
-        long kembalian;
-        String refQris = null;
-        if ("QRIS".equals(metodeBersih)) {
-            dibayar = total;
-            kembalian = 0L;
-            refQris = "QRIS-SIM-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyMMddHHmmss"));
-        } else {
-            if (uangDibayar < total) {
-                throw new IllegalArgumentException("Uang kurang Rp " + rupiah(total - uangDibayar) + ". Total tagihan Rp " + rupiah(total) + ".");
-            }
-            dibayar = uangDibayar;
-            kembalian = uangDibayar - total;
-        }
+        long total = subtotal;
+        String refQris = "QRIS-SIM-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyMMddHHmmss"));
 
         p.setNoStruk(buatNoStruk());
         p.setStatus("PAID");
         p.setAnggota(anggota);
         p.setKasir(kasir);
         p.setWaktuBayar(LocalDateTime.now());
-        p.setMetode(metodeBersih);
+        p.setMetode(METODE_BAYAR);
         p.setSubtotal(subtotal);
-        p.setDiskonPersen(diskonPersen);
-        p.setDiskonNominal(diskonNominal);
-        p.setAlasanDiskon(diskonPersen > 0 ? alasanBersih : null);
+        p.setDiskonPersen(0);
+        p.setDiskonNominal(0L);
+        p.setAlasanDiskon(null);
         p.setTotal(total);
-        p.setDibayar(dibayar);
-        p.setKembalian(kembalian);
+        p.setDibayar(total);
+        p.setKembalian(0L);
         p.setRefQris(refQris);
 
         Pembayaran tersimpan = pembayaranRepository.save(p);

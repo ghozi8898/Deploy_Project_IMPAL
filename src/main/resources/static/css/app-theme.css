@@ -1,6 +1,7 @@
 /* Hallmark · checked: 2026-12-11 · genre: editorial (inferred) · shape: app screen
  * floor: 0 FAIL · fixed: colour tokens, hover contrast, table heads, focus ring, reduced motion · structural: kept (sidebar shell, Litverse theme)
- * built: the project · redesign: polish · v2.0.0 */
+ * built: the project · redesign: polish · v2.0.0
+ * lapisan kotak (rujukan lil-boxes.com): warna, font, dan teks tetap; ditambah skala huruf, bayangan offset, gerak masuk */
 @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
 
 /* =========================================================
@@ -656,15 +657,11 @@ thead th, .badge-role, .badge-role.badge-admin { text-transform: none !important
 .kasir-struk-draft { position: sticky; top: calc(var(--topbar) + 16px); }
 .kasir-anggota-info { margin: -6px 0 14px; color: var(--ink-soft); font-size: 14px; }
 .kasir-baris-form { margin: 18px 0 0; }
-.kasir-metode { margin: 18px 0 0; padding: 0; border: 0; }
-.kasir-metode legend { padding: 0; }
-.kasir-radio { display: inline-flex; align-items: center; gap: 8px; margin-right: 22px; cursor: pointer; font-size: 15px; }
+.kasir-metode-tetap { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 18px 0 0; padding: 10px 14px; border: 1.5px dashed var(--rose); background: var(--cream); font-size: 15px; }
+.kasir-metode-label { color: var(--ink-soft); }
 .kasir-ringkas { margin-top: 20px; padding-top: 14px; border-top: 1.5px solid var(--ink); }
 .kasir-ringkas-baris { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; font-size: 15px; font-variant-numeric: tabular-nums; }
 .kasir-total { margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--rose); font-size: 22px; font-weight: 700; }
-.kasir-kembalian { margin-top: 8px; font-size: 15px; font-weight: 700; }
-.kasir-kembalian.cukup { color: var(--ink); }
-.kasir-kembalian.kurang { color: var(--danger); }
 .kasir-catatan { margin: 14px 0 0; font-size: 13.5px; color: var(--ink-soft); }
 .kasir-aksi { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 22px; }
 .kasir-pesan { min-height: 1.4em; margin: 10px 0 0; color: var(--danger); font-weight: 700; font-size: 14px; }
@@ -751,4 +748,155 @@ thead th, .badge-role, .badge-role.badge-admin { text-transform: none !important
 }
 @media print {
     .qris-kartu { box-shadow: none; }
+}
+
+
+/* =========================================================
+   Lapisan kotak
+   Rujukan: lil-boxes.com. Huruf besar, motif kotak, bayangan
+   offset yang bisa ditekan, gerak masuk bertahap.
+   Warna, font, dan teks tetap dari tema di atas.
+   Bayangan offset hanya untuk hal yang bisa diklik atau satu
+   kartu sambutan. Semua gerak memakai transform dan opacity.
+   ========================================================= */
+:root { --offset: 5px; --ease-kotak: cubic-bezier(.2, .7, .2, 1); }
+
+/* ---- Skala huruf ---- */
+.page-title h1 { font-size: clamp(2rem, 3.4vw, 3.25rem) !important; line-height: 1.02 !important; letter-spacing: -.045em !important; }
+.page-title p { max-width: 62ch; }
+.welcome-title { font-size: clamp(2.2rem, 4.6vw, 4rem) !important; line-height: 1 !important; letter-spacing: -.05em !important; overflow-wrap: break-word; min-width: 0; }
+.stat-info h3, .stat-info .stat-nilai { font-size: clamp(2.2rem, 3.4vw, 3.4rem) !important; letter-spacing: -.04em; }
+.section-title { font-size: clamp(1.25rem, 2vw, 1.6rem) !important; letter-spacing: -.02em; }
+
+/* ---- Merek: dua kotak bertumpuk ---- */
+.navbar-brand { display: flex !important; align-items: flex-start; gap: 14px; line-height: 1.25; }
+.navbar-brand::before {
+    content: ''; flex: none; width: 16px; height: 16px; margin: 3px 0 0 2px;
+    border: 1.5px solid var(--ink); background: var(--paper);
+    box-shadow: 5px 5px 0 var(--ink);
+    transition: transform .2s var(--ease-kotak);
+}
+.navbar-brand:hover::before { transform: translate(-2px, -2px) rotate(-8deg); }
+
+/* ---- Navigasi: penanda kotak, terisi saat aktif ---- */
+.nav-link { display: flex !important; align-items: center; gap: 12px; transition: background-color .15s ease, transform .15s var(--ease-kotak); }
+.nav-link::before {
+    content: ''; flex: none; width: 8px; height: 8px;
+    border: 1.5px solid var(--ink); background: transparent;
+    transition: background-color .15s ease, transform .2s var(--ease-kotak);
+}
+.nav-link:hover { transform: translateX(3px); }
+.nav-link:hover::before { transform: rotate(45deg); }
+.nav-link.active::before { background: var(--ink); }
+.nav-link.active { box-shadow: inset 3px 0 0 var(--ink), 4px 4px 0 var(--ink-deep); }
+
+/* ---- Tombol: kotak yang naik saat disorot, turun saat ditekan ---- */
+.btn-primary, .btn-save, .btn-submit, .btn-card-link, .btn-cancel, .btn-logout {
+    transition: transform .14s var(--ease-kotak), box-shadow .14s var(--ease-kotak), background-color .14s ease, color .14s ease;
+}
+.btn-primary:hover:not(:disabled), .btn-save:hover:not(:disabled), .btn-submit:hover:not(:disabled), .btn-card-link:hover,
+.btn-cancel:hover, .btn-logout:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--offset) var(--offset) 0 var(--ink-deep) !important;
+}
+.btn-primary:active:not(:disabled), .btn-save:active:not(:disabled), .btn-submit:active:not(:disabled), .btn-card-link:active,
+.btn-cancel:active, .btn-logout:active {
+    transform: translate(2px, 2px);
+    box-shadow: none !important;
+}
+
+/* ---- Kartu yang bisa diklik: naik dengan bayangan offset ---- */
+.dash-card, .book-card { transition: transform .18s var(--ease-kotak), box-shadow .18s var(--ease-kotak); }
+.dash-card:hover, .book-card:hover { transform: translate(-3px, -3px) !important; box-shadow: 7px 7px 0 var(--ink) !important; }
+
+/* ---- Kartu sambutan: satu-satunya elevasi tetap ---- */
+.welcome-card { box-shadow: 8px 8px 0 var(--ink) !important; margin-bottom: 40px; padding: clamp(24px, 4vw, 44px) !important; }
+
+/* ---- Tabel: penanda kotak di baris yang disorot ---- */
+tbody td:first-child { transition: box-shadow .15s ease; }
+tbody tr:hover td:first-child { box-shadow: inset 4px 0 0 var(--ink); }
+
+/* ---- Dropdown: panah sendiri, sudut siku ---- */
+select.form-select, select.form-control, select.filter-select, .form-select {
+    -webkit-appearance: none; appearance: none;
+    padding-right: 44px !important;
+    background-color: var(--paper) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M2 4.5 7 9.5 12 4.5' fill='none' stroke='%23800020' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 16px center !important;
+    background-size: 14px !important;
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+select.form-control { padding-left: 14px !important; }
+optgroup { font-style: normal; font-weight: 700; color: var(--ink); }
+option { font-weight: 400; color: var(--ink); background: var(--paper); }
+.form-input[type="date"] { min-height: 44px; }
+
+/* ---- Profil: Data Akun dan Ubah Profil bertumpuk di kiri, Ganti Email di kanan ---- */
+.profil-grid > .profil-email { grid-column: 2; grid-row: 1 / span 2; }
+.form-hint { margin: 0 0 18px; color: var(--ink-soft); font-size: 13.5px; line-height: 1.6; }
+@media (max-width: 860px) { .profil-grid > .profil-email { grid-column: auto; grid-row: auto; } }
+
+/* ---- Footer: nama besar berkerangka ---- */
+body > footer { overflow: clip; padding-top: 28px !important; }
+body > footer::before {
+    content: "Tel-u Booooook";
+    content: "Tel-u Booooook" / "";
+    display: block; margin-bottom: 18px;
+    font-size: clamp(2rem, 7.4vw, 6rem); font-weight: 700; line-height: .95; letter-spacing: -.06em;
+    color: transparent; -webkit-text-stroke: 1.5px var(--ink);
+    white-space: nowrap; user-select: none;
+}
+
+/* ---- Gerak masuk bertahap (hanya opacity dan transform, fill backwards agar hover tetap jalan) ---- */
+@keyframes kotak-naik { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.page-header, .welcome-card, .dash-card, .stat-card, .table-card, .profil-grid .info-card, .kasir-panel,
+.book-card, .tagihan-panel, .catalog-toolbar, .tab-row {
+    animation: kotak-naik .55s var(--ease-kotak) backwards;
+}
+.welcome-card { animation-delay: .05s; }
+.dash-card:nth-child(1), .stat-card:nth-child(1), .book-card:nth-child(1), .kasir-panel:nth-child(1) { animation-delay: .08s; }
+.dash-card:nth-child(2), .stat-card:nth-child(2), .book-card:nth-child(2), .kasir-panel:nth-child(2) { animation-delay: .14s; }
+.dash-card:nth-child(3), .stat-card:nth-child(3), .book-card:nth-child(3), .kasir-panel:nth-child(3) { animation-delay: .20s; }
+.dash-card:nth-child(4), .stat-card:nth-child(4), .book-card:nth-child(4) { animation-delay: .26s; }
+.dash-card:nth-child(5), .book-card:nth-child(5) { animation-delay: .32s; }
+.dash-card:nth-child(6), .book-card:nth-child(6) { animation-delay: .38s; }
+.book-card:nth-child(n+7) { animation-delay: .42s; }
+
+/* ---- Login dan daftar: judul besar, kata kunci dalam kotak, rak punggung buku ---- */
+@keyframes punggung-naik { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.page-shell .visual-title { font-size: clamp(2.5rem, 4.6vw, 3.6rem) !important; letter-spacing: -.055em !important; line-height: 1 !important; }
+.page-shell .visual-title .accent { display: inline-block; transform: rotate(-1.5deg); box-shadow: 6px 6px 0 var(--ink-deep); margin: 8px 6px 10px 2px; }
+body.auth-page::before { display: none !important; }
+body.auth-page .page-shell { align-items: stretch !important; }
+body.auth-page .visual-panel { box-shadow: 0 10px 0 var(--ink); }
+body.auth-page .form-control { padding-left: 14px !important; }
+.spines { display: flex; align-items: flex-end; gap: 7px; height: 132px; margin-top: 34px; }
+.spines i { display: block; flex: none; width: 30px; border: 1.5px solid var(--ink); background: var(--paper); position: relative; transform-origin: bottom; animation: punggung-naik .6s var(--ease-kotak) backwards; transition: translate .2s var(--ease-kotak); }
+.spines i::after { content: ''; position: absolute; left: 0; right: 0; top: 18px; height: 8px; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+.spines i:hover { translate: 0 -8px; }
+.spines i:nth-child(1) { height: 78%; animation-delay: .20s; }
+.spines i:nth-child(2) { height: 100%; background: var(--ink); animation-delay: .26s; }
+.spines i:nth-child(2)::after { border-color: var(--paper); }
+.spines i:nth-child(3) { height: 64%; animation-delay: .32s; }
+.spines i:nth-child(4) { height: 90%; background: var(--rose); animation-delay: .38s; }
+.spines i:nth-child(5) { height: 72%; animation-delay: .44s; }
+.spines i:nth-child(6) { height: 96%; background: var(--ink); animation-delay: .50s; }
+.spines i:nth-child(6)::after { border-color: var(--paper); }
+.spines i:nth-child(7) { height: 58%; animation-delay: .56s; }
+body.auth-page .form-panel { box-shadow: 10px 10px 0 var(--ink), 0 10px 0 var(--ink); }
+@media (max-width: 860px) {
+    body.auth-page .visual-panel, body.auth-page .form-panel { box-shadow: none; }
+    .spines { height: 96px; margin-top: 22px; }
+    .spines i { width: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-link:hover, .nav-link:hover::before, .navbar-brand:hover::before, .spines i:hover { transform: none !important; translate: none !important; }
+    .btn-primary:hover, .btn-save:hover, .btn-submit:hover, .btn-card-link:hover, .btn-cancel:hover, .btn-logout:hover { transform: none !important; }
+}
+@media print {
+    body > footer::before { display: none; }
+    .welcome-card { box-shadow: none !important; }
 }

@@ -55,13 +55,11 @@ public class PendapatanController {
 
         int totalTransaksi = 0;
         long totalBruto = 0L;
-        long totalDiskon = 0L;
         long totalNeto = 0L;
         long totalDenda = 0L;
         for (KasirService.RingkasanPendapatan r : baris) {
             totalTransaksi += r.getJumlahTransaksi();
             totalBruto += r.getBruto();
-            totalDiskon += r.getDiskon();
             totalNeto += r.getNeto();
             totalDenda += r.getDendaNeto();
         }
@@ -73,7 +71,6 @@ public class PendapatanController {
         model.addAttribute("barisList", baris);
         model.addAttribute("totalTransaksi", totalTransaksi);
         model.addAttribute("totalBruto", totalBruto);
-        model.addAttribute("totalDiskon", totalDiskon);
         model.addAttribute("totalNeto", totalNeto);
         model.addAttribute("totalDenda", totalDenda);
         model.addAttribute("activePage", "laporan");

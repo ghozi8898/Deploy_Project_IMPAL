@@ -679,7 +679,7 @@
         .btn-submit:hover { background: #D45060 !important; border-color: #D45060 !important; }
     </style>
 </head>
-<body>
+<body class="auth-page">
 
 <main class="page-shell">
     <!-- Sisi kiri: identitas Tel-u Booooook -->
@@ -699,6 +699,7 @@
             <div class="visual-kicker">RUANG UNTUK MEMBACA</div>
             <h1 class="visual-title">Buka halaman,<br><span class="accent">temukan</span><br>cerita.</h1>
             <p class="visual-subtitle">Satu ruang untuk semua cerita dan pengetahuan yang ingin kamu jelajahi.</p>
+            <div class="spines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
 
         <div class="book-art" aria-hidden="true">
@@ -734,7 +735,7 @@
                 <div class="form-group">
                     <label class="form-label" for="nim">NIM</label>
                     <div class="input-wrap">
-                        <input type="text" id="nim" name="nim" class="form-control" placeholder="Masukkan NIM" th:value="${nim}" required>
+                        <input type="text" id="nim" name="nim" class="form-control" placeholder="Hanya angka, contoh 103112400247" th:value="${nim}" inputmode="numeric" pattern="[0-9]+" maxlength="20" autocomplete="off" title="NIM hanya boleh berisi angka" required>
                     </div>
                 </div>
                 <div class="form-group">
@@ -752,7 +753,9 @@
                 <div class="form-group">
                     <label class="form-label" for="programStudi">Program studi</label>
                     <div class="input-wrap">
-                        <input type="text" id="programStudi" name="programStudi" class="form-control" placeholder="Contoh: Informatika" th:value="${programStudi}">
+                        <select id="programStudi" name="programStudi" class="form-control form-select" required>
+                            <th:block th:replace="~{fragments/prodi :: opsi(${programStudi})}"></th:block>
+                        </select>
                     </div>
                 </div>
                 <div class="form-group">
@@ -774,10 +777,20 @@
 </main>
 
 <script>
+    // NIM: buang semua yang bukan angka, termasuk saat tempel (paste).
+    const nimInput = document.getElementById('nim');
+    nimInput.addEventListener('input', function () {
+        const bersih = nimInput.value.replace(/\D+/g, '');
+        if (bersih !== nimInput.value) nimInput.value = bersih;
+    });
+    nimInput.addEventListener('keydown', function (e) {
+        if (e.key.length === 1 && !/\d/.test(e.key) && !e.ctrlKey && !e.metaKey) e.preventDefault();
+    });
+
     const togglePassword = document.getElementById('togglePassword');
     const passwordInput = document.getElementById('password');
 
-    togglePassword.addEventListener('click', function () {
+    if (togglePassword) togglePassword.addEventListener('click', function () {
         const isPassword = passwordInput.type === 'password';
         passwordInput.type = isPassword ? 'text' : 'password';
         togglePassword.setAttribute('aria-pressed', String(isPassword));
