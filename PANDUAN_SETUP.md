@@ -162,7 +162,6 @@ src/main/resources/
 ```
 
 ## 9. Masalah umum
-
 | Gejala | Penyebab dan solusi |
 | :--- | :--- |
 | Aplikasi gagal start, pesan `Schema-validation: missing table` | `database.sql` belum diimport, atau `DB_URL` menunjuk database lain. |
@@ -171,3 +170,47 @@ src/main/resources/
 | `Communications link failure` | MySQL belum jalan, atau port di `DB_URL` salah (default 3307, XAMPP biasanya 3306). |
 | `Port 8081 was already in use` | Set `$env:PORT` ke port lain. |
 | Ganti email ditolak, "Kata sandi saat ini salah" | Kata sandi yang diisi harus kata sandi akun yang sedang login. |
+
+---
+
+## 💳 4. Modul Kasir Denda (Fitur Point of Sale)
+
+Menu baru untuk **Admin**: *Kasir Denda*, *Riwayat Bayar*, dan tab *Pendapatan denda* di menu *Laporan*. Anggota melihat menu *Pembayaran Saya*.
+
+| No | Fitur POS | Lokasi |
+|----|-----------|--------|
+| 1 | Masukkan kode buku atau kode DENDA, keluar nama dan harga satuan | `/kasir` (kolom "Tambah item") |
+| 2 | Masukkan jumlah item/hari, keluar total | `/kasir` (keranjang) |
+| 3 | Total tagihan dihitung otomatis dan dibayar lewat QRIS | `/kasir` |
+| 4 | Cetak struk: halaman cetak 80 mm dan PDF | `/pembayaran/{id}/struk` dan `/pembayaran/{id}/struk.pdf` |
+| 5 | Keranjang tagihan (banyak item, ubah jumlah, hapus) | `/kasir` |
+| 6 | Metode bayar hanya QRIS (simulasi), tanpa diskon | `/kasir` |
+| 7 | Riwayat transaksi pembayaran per anggota | `/pembayaran` |
+| 8 | Laporan pendapatan harian/bulanan | `/laporan/pendapatan` |
+
+**Kode item untuk demo:** kode buku (`BK001`, dst) menagih denda keterlambatan, `DENDA` untuk denda manual. Katalog hanya berisi denda keterlambatan. Tarif denda default Rp 1.000/hari (tabel `layanan_biaya`, kode `DENDA`).
+
+**Cara demo cepat:** login Admin, buka *Peminjaman*, buat peminjaman dengan jatuh tempo kemarin atau lebih lama, lalu buka *Kasir Denda*, pilih anggota. Denda yang belum dibayar muncul otomatis. Tabel baru (`layanan_biaya`, `pembayaran`, `detail_pembayaran`) dan kolom `denda_dibayar` dibuat otomatis oleh Hibernate.
+
+---
+
+## 📲 5. Pembayaran Denda via QRIS (Mahasiswa, simulasi)
+
+Mahasiswa membayar denda dari halaman **Peminjaman**, panel *Tagihan denda*. Hanya QRIS, dan kode QR-nya hanya tampilan (tidak bisa dipindai).
+
+| Langkah | Yang terjadi |
+|---------|--------------|
+| 1. Checkout | Mahasiswa memilih denda lalu menekan **Bayar dengan QRIS**. Sistem membuat transaksi berstatus `PENDING` (berlaku 15 menit) |
+| 2. QRIS | Halaman `/pembayaran/{id}/qris` menampilkan gambar QR simulasi, nominal, dan kode transaksi |
+| 3. Simulasi scan | Mahasiswa menekan **Simulasikan Pembayaran** |
+| 4. Konfirmasi | Backend memanggil `MockQrisService`, yang meniru respons berhasil dari payment gateway |
+| 5. Status | Status berubah menjadi `PAID`, lalu tampil bukti pembayaran digital (bisa dicetak atau diunduh PDF) |
+| 6. Lanjutan | Denda pada peminjaman ditandai lunas. **Aturan aplikasi:** selama masih ada denda belum dibayar, peminjaman baru ditolak. Setelah `PAID`, mahasiswa bisa meminjam lagi |
+
+Status lain: `EXPIRED` (lewat 15 menit) dan `CANCELLED` (dibatalkan). Keduanya tidak mengubah denda, jadi tagihan bisa dibuat ulang.
+
+**Denda dihitung per hari.** Buku yang sudah dikembalikan terlambat: dendanya tetap. Buku yang masih dipinjam: denda bertambah tiap hari, dan hanya hari yang belum dibayar yang ditagih berikutnya.
+
+**Demo cepat:** (1) login Admin, buat peminjaman dengan jatuh tempo beberapa hari lalu atau kembalikan buku yang sudah lewat jatuh tempo, (2) login sebagai mahasiswa tersebut, buka *Peminjaman*, (3) centang denda, bayar dengan QRIS, simulasikan, lihat bukti pembayaran.
+
+Halaman **Kasir Denda** milik Admin (pembayaran QRIS simulasi oleh Admin) tetap ada sebagai jalur kedua.
